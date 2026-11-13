@@ -1,0 +1,79 @@
+{
+  "title": "FIXME Scraper",
+  "description": "FIXME",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "search": {
+      "title": "Search",
+      "type": "string",
+      "description": "keyword",
+      "editor": "textfield"
+    },
+    "startUrls": {
+      "title": "Start URLs",
+      "type": "array",
+      "description": "FIXME",
+      "editor": "stringList",
+      "prefill":[
+        "FIXME"
+      ]
+    },
+
+    "foo1": {
+      "groupCaption": "Features",
+      "groupDescription": "...",
+
+      "title": "Enable Foo1",
+      "type": "boolean",
+      "description": "Enable foo1",
+      "default": true,
+    },
+    "foo2": {
+      "title": "Enable Foo2",
+      "type": "boolean",
+      "description": "Enable foo2",
+      "default": true
+    },
+
+
+    "maxItems":{
+      "sectionCaption": "Advanced Options",
+
+      "title": "Maximum number",
+      "type": "integer",
+      "description": "Maximum number, default behavior is to …",
+      "editor": "number",
+      "prefill": 20
+    },
+    "maxPages":{
+      "title": "Maximum pages",
+      "type": "integer",
+      "description": "Maximum page number for each input, default behavior is to …",
+      "editor": "number"
+    },
+    "extendOutputFunction": {
+      "title": "Extend output function",
+      "type": "string",
+      "nullable": true,
+      "description": "Function that takes a JQuery handle ($) as argument and returns data that will be merged with the default output",
+      "prefill": "($) => { return {} }",
+      "editor": "javascript"
+    },
+    "customMapFunction": {
+      "title": "Custom map function",
+      "type": "string",
+      "nullable": true,
+      "description": "Function that takes each of the objects as argument and returns data that will be mapped by the function itself.",
+      "prefill": "(object) => { return {...object} }",
+      "editor": "javascript"
+    },
+    "proxy":{
+      "title": "Proxy configuration",
+      "type": "object",
+      "description": "Select proxies to be used by your crawler.",
+      "prefill": { "useApifyProxy": true },
+      "editor": "proxy"
+    }
+  }
+}
