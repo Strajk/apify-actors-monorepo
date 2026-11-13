@@ -1,241 +1,228 @@
 /**
- * @title: Alza (alza.cz/sk/co.uk/de/at/hu) scraper
- * @description: Scrapes products titles, prices, images and availability. Does NOT scrape product details.
+ * @title: Alza (alza.cz/sk) scraper
+ * @description: Scrapes Alza products, prices, images and availability through the mobile app API.
+ * @readme: >
+ *   Uses the mobile API because website listings reject HTTP crawlers even with residential proxies.
+ *   Inspired by https://github.com/topmonks/hlidac-shopu/pull/3688.
+ *   Supports CZ and SK. TEST and SINGLE default to microphones; FULL discovers the category tree.
+ *   startUrls accepts category URLs; categoryIds accepts numeric category IDs. Either overrides discovery.
+ *   Prices are per piece, including public discount codes; variant groups use the selected variant's price.
+ *   maxRequestsPerCrawl can intentionally truncate a verification run. Proxy configuration is optional.
  * @apify.categories: ECOMMERCE
  * @apify.isPublic: true
  * */
 
-/**
- * TODO:
- * - consider proxies
- * - DRY price parsing
- * - different countries to input
- *
- * Beware that same product can have multiple valid urls
- * - https://www.alza.cz/iphone-13-512gb-cervena-levne-d6839524.htm
- * - https://www.alza.cz/sport/victorias-secret-st-11128877-cc-4vmq-cerna
- * - https://www.alza.cz/sport/victorias-secret-st-11156655-cc-38h2-bezova?dq=6920061
- *
- * Variants can affect price
- * - https://www.alza.cz/asus-rog-zephyrus-g14-ga401?dq=6804643 38k
- * - https://www.alza.cz/asus-rog-zephyrus-g14-ga401?dq=6771118 39k
- *
- * Pagination:
- * beware: only first next 3 pages are listed
- * -> need to use total amount of products & product per page to calculate total amount of pages
- */
-
-import { Actor, KeyValueStore } from "apify3"
-import { CheerioCrawler, createCheerioRouter } from "crawlee"
-import { createUniqueKeyFromUrl, init, save, toNumberOrNull } from "./_utils/common.js"
-
-enum LABEL {
-  INDEX = `INDEX`,
-  PRODUCTS = `PRODUCTS`,
-}
+import { Actor } from "apify"
+import { HttpCrawler } from "crawlee"
+import { init, niceCrawlerOptions, parsePrice, save } from "./_utils/common.js"
 
 enum MODE {
-  TEST = `TEST`, // @title: TEST mode (only few categories)
+  TEST = `TEST`,
   FULL = `FULL`,
-  SINGLE = `SINGLE`
+  SINGLE = `SINGLE`,
 }
 
 enum Country {
   CZ = `CZ`,
   SK = `SK`,
-  UK = `UK`,
-  DE = `DE`,
-  AT = `AT`,
-  HU = `HU`,
 }
 
-const Countries = {
-  [Country.CZ]: {
-    domain: `cz`,
-    currency: `CZK`,
-  },
-  [Country.SK]: {
-    domain: `sk`,
-    currency: `EUR`,
-  },
-  [Country.UK]: {
-    domain: `co.uk`,
-    currency: `GBP`,
-  },
-  [Country.DE]: {
-    domain: `de`,
-    currency: `EUR`,
-  },
-  [Country.AT]: {
-    domain: `at`,
-    currency: `EUR`,
-  },
-  [Country.HU]: {
-    domain: `hu`,
-    currency: `HUF`,
-  },
-}
 type Input = {
-  mode: MODE,
-  country: Country,
-  debug: boolean,
-};
+  mode?: MODE,
+  country?: Country,
+  debug?: boolean,
+  startUrls?: string[],
+  categoryIds?: number[],
+  maxRequestsPerCrawl?: number,
+  proxyConfiguration?: { useApifyProxy?: boolean, apifyProxyGroups?: string[], apifyProxyCountry?: string, proxyUrls?: string[] },
+}
 
 type Output = {
-  pid: string, // e.g. 6731144
-  name: string, // e.g. iPhone 13 Pro 128GB
-  url: string, // e.g. https://alza.cz/iphone-13-pro-128gb-grafitovo-siva-d6731144.htm
-  img: string, // e.g.
-  inStock: boolean, // e.g. true
-  currentPrice: number, // e.g. 12990
-  originalPrice: number, // e.g. 14990
-  currency: string, // e.g. CZK
+  pid: string,
+  name: string,
+  url: string,
+  img: string | null,
+  inStock: boolean | null,
+  currentPrice: number,
+  originalPrice: number | null,
+  currency: string,
 }
 
-// Not totally happy with this, but good enough for now
-const globalContext = { countryDef: null }
+const APP_USER_AGENT = `okhttp/4.12.0;unknown/Generic_Android-x86_64;13;en_GB;2025.17.0;436;0;cz.alza.eshop`
+const SHOPS = {
+  CZ: { origin: `https://www.alza.cz`, language: `cs-CZ`, currency: `CZK`, decimals: 0, stock: /skladem/i },
+  SK: { origin: `https://www.alza.sk`, language: `sk-SK`, currency: `EUR`, decimals: 2, stock: /na sklade/i },
+}
 
-async function enqueueInitial (mode, crawler, countryDef) {
-  if (mode === MODE.FULL) {
-    await crawler.addRequests([{
-      userData: { label: LABEL.INDEX },
-      url: `https://alza.${countryDef.domain}/_sitemap-categories.xml`,
-    }])
-  } else if (mode === MODE.TEST) {
-    await crawler.addRequests(
-      [
-      `https://www.alza.cz/mikrofony/18843339.htm`,
-      `https://www.alza.cz/beauty/kosmetika-pro-muze/18852935.htm`,
-      `https://www.alza.cz/hobby/vybaveni-dilny/18862227.htm`,
-      `https://www.alza.cz/sport/doplnky-na-kolo/18856256.htm`,
-      ].map(url => ({
-        userData: { label: LABEL.PRODUCTS },
-        url,
-      })),
-    )
-  } else if (mode === MODE.SINGLE) {
-    await crawler.addRequests([{
-      userData: { label: LABEL.PRODUCTS },
-      url: `https://www.alza.sk/iphone-mobilne-telefony/18851638.htm`, // single category, but containing multiple pages
-    }])
+function priceOrNull (value) {
+  const { amount } = parsePrice(value ?? ``)
+  return Number.isFinite(amount) ? amount : null
+}
+
+export function productFromApi (item, country): Output | null {
+  const shop = SHOPS[country]
+  // Unavailable products can legitimately have no displayed price.
+  if (!item?.price || typeof item.priceNoCurrency !== `number` || !Number.isFinite(item.priceNoCurrency) || item.priceNoCurrency <= 0) return null
+  if (!item.id || !item.name || !item.url) throw new Error(`Incomplete Alza product`)
+  const scale = 10 ** shop.decimals
+  const mainPrice = Math.round(item.priceNoCurrency * scale) / scale
+  // Only type 2 is a public coupon; cashback, trade-in and membership offers are conditional.
+  const coupon = priceOrNull(item.cashBackItems?.find(offer => offer.type === 2)?.price)
+  const currentPrice = coupon > 0 && coupon < mainPrice ? coupon : mainPrice
+  const comparison = priceOrNull(item.cprice) ?? (currentPrice < mainPrice ? mainPrice : null)
+  return {
+    pid: String(item.id),
+    name: item.name,
+    url: new URL(item.url, shop.origin).href,
+    img: item.img ? new URL(item.img, shop.origin).href : null,
+    inStock: typeof item.avail === `string` ? shop.stock.test(item.avail) : null,
+    currentPrice,
+    originalPrice: comparison > currentPrice ? comparison : null,
+    currency: shop.currency,
   }
 }
 
-const proxyGroups = [
-  `HUNGARY`,
-  `CZECH_LUMINATI`,
-  `GERMANY`,
-  `FRANCE`,
-  `ITALY`,
-  `SPAIN`,
-]
-
-const router = createCheerioRouter()
-
-router.addHandler(LABEL.INDEX, async function ({ $, crawler }) {
-  const urls = $(`url loc`).map((i, x) => $(x).text())
-  const requests = []
-  for (const url of urls) {
-    requests.push({
-      userData: { label: LABEL.PRODUCTS },
-      url,
+export function childCategories (json) {
+  if (!Array.isArray(json.data)) throw new Error(`Invalid Alza categories response`)
+  const children = new Map()
+  for (const entry of json.data) {
+    if (entry.cat_type !== `CATEGORY`) continue
+    // Menu entry IDs can differ from the actual target category ID.
+    const id = Number(entry.self?.href?.match(/\/categor(?:y|ies)\/(\d+)/)?.[1])
+    if (!id) continue
+    children.set(id, {
+      id,
+      section: entry.self.appLink !== `catalogCategory`,
+      related: entry.type !== `sub` || Boolean(children.get(id)?.related),
     })
   }
-  await crawler.addRequests(requests)
-})
+  return [...children.values()]
+}
 
-router.addHandler(LABEL.PRODUCTS, async function ({ request, response, $, crawler }) {
-  if ( // no pagination info in URL -> we are on a first/initial page -> enqueue next pages
-    !request.url.match(/-p\d+\.htm/)
-  ) {
-    const totalAmountOfProducts = parseInt($(`#lblNumberItem`).text().replace(/\D/g, ``))
-    const productsPerPage = 24 // TODO: Maybe to constant
-    const totalPages = Math.ceil(totalAmountOfProducts / productsPerPage)
-    for (let i = 2; i <= totalPages; i++) {
-      const url = request.url // e.g. `/iphone-mobilne-telefony/18851638.htm`
-        .replace(/\.htm$/, ``) // `/iphone-mobilne-telefony/18851638`
-        .concat(`-p${i}.htm`) // e.g. `/iphone-mobilne-telefony/18851638-p2.htm`
-      console.log(`enqueue next page`, url)
-      void crawler.addRequests([{
-        userData: { label: LABEL.PRODUCTS },
-        url,
-      }])
-    }
-  }
-
-  const $items = $(`.browsingitem`)
-  console.log(`Found ${$items.length} items`)
-  if ($items.length === 0) {
-    console.warn(`No items found on page, storing html response to keyValueStore for inspection`)
-    await KeyValueStore.setValue(
-      `noItems-${createUniqueKeyFromUrl(request.url)}`,
-      response, /* when using CheerioCrawler */ // FIXME: Check that it does not need .body
-      { contentType: `text/html` },
-    )
-  }
-  $items.each(function () {
-    const itemId = $(this).attr(`data-id`)
-    const itemCode = $(this).attr(`data-code`) // non-standard product property
-    const img = $(this).find(`a.pc.browsinglink img`).data(`src`)
-    const relativeItemUrl = $(this)
-      .find(`a.name.browsinglink`)
-      .first()
-      .attr(`href`)
-    const absoluteItemUrl = `https://alza.${globalContext.countryDef.domain}${relativeItemUrl}`
-    const itemName = $(this)
-      .find(`a.name.browsinglink`)
-      .first()
-      .text()
-      .replace(/([\n\r])/g, ``) // replace newlines and carriage returns
-      .trim()
-
-    const currentPriceRaw = $(`.price .c2, .price-box__price`, this)
-      .text()
-
-    // TODO: Find why $(this).find('.a, .b') is not the same as $('.a, .b', this)
-    // const currentPriceRaw2 = $(this).find(`.price .c2, .price-box__price`)
-    //   .text()
-    // console.log({currentPriceRaw, currentPriceRaw2})
-
-    const currentPrice = currentPriceRaw
-      .replace(/,-$/, ``)
-      .replace(/[^\d,.]/g, ``)
-
-    // Note that Alza stopped using original & discounted prices in favour of "Good price"/"Super price" badges
-    // So originalPrice is not always defined
-    const originalPrice = $(this)
-      .find(`.price .np2`).text()
-      .replace(/,-$/, ``)
-      .replace(/[^\d,.]/g, ``)
-
-    const product: Output = {
-      pid: itemId,
-      name: itemName,
-      url: absoluteItemUrl,
-      img,
-      inStock: true,
-      currentPrice: toNumberOrNull(currentPrice),
-      originalPrice: toNumberOrNull(originalPrice),
-      currency: `CZK`, // countryDef.currency
-    }
-    console.log(`Found product: ${itemId}`)
-    void save(product)
-  })
-})
+export function categoryIdFromUrl (value: string, country) {
+  const url = new URL(value)
+  if (url.hostname.replace(/^www\./, ``) !== `alza.${country.toLowerCase()}`) throw new Error(`Category URL must match country ${country}`)
+  const id = Number(url.pathname.match(/\/(\d+)(?:-p\d+)?\.htm$/)?.[1])
+  if (!id) throw new Error(`Expected an Alza category URL: ${url}`)
+  return id
+}
 
 void Actor.main(async () => {
-  const input = await Actor.getInput() as Input
-  const {
-    mode = MODE.TEST, // FIXE: Full
-    country = Country.CZ,
-    ...rest
-  } = input ?? {}
+  const { mode = MODE.TEST, country = Country.CZ, categoryIds, startUrls, maxRequestsPerCrawl, proxyConfiguration, ...rest } = await Actor.getInput() as Input ?? {}
+  const shop = SHOPS[country]
+  if (!shop) throw new Error(`Mobile API supports CZ and SK; unsupported country: ${country}`)
+  if (!Object.values(MODE).includes(mode)) throw new Error(`Unsupported Alza mode: ${mode}`)
+  const ids = [...(categoryIds ?? []), ...(startUrls ?? []).map(url => categoryIdFromUrl(url, country))]
+  if (ids.some(id => !Number.isSafeInteger(id) || id <= 0)) throw new Error(`categoryIds must contain positive integer IDs`)
   await init({ actorNameOverride: `alza` }, rest)
 
-  const countryDef = Countries[country]
-  globalContext.countryDef = countryDef
+  function apiRequest (path, label, userData = {}, payload?) {
+    return {
+      url: `${shop.origin}/${path}${path.includes(`?`) ? `&` : `?`}country=${country}`,
+      method: payload ? `POST` as const : `GET` as const,
+      payload: payload ? JSON.stringify(payload) : undefined,
+      headers: {
+        'user-agent': APP_USER_AGENT,
+        accept: `application/json`,
+        'accept-language': shop.language,
+        'content-type': `application/json; charset=utf-8`,
+      },
+      userData: { label, ...userData },
+    }
+  }
+  function childrenRequest (id, section = false) {
+    return { ...apiRequest(`services/restservice.svc/v1/category/${id}?t=CATEGORY&p=0`, `CHILDREN`, { section, categoryId: id }), uniqueKey: `children-${id}` }
+  }
+  function listingRequest (id, page = 1, via?, forced = false) {
+    return {
+      ...apiRequest(`services/restservice.svc/v2/products?categoryId=${id}`, `PRODUCTS`, { categoryId: id, page, via, forced }, {
+        filterParameters: { id, type: `CATEGORY`, typeId: 0, orderBy: 5, page, availabilityType: 0, selectedBranches: [], sendPrices: false, params: [], producers: [], useRatingThreshold: false },
+      }),
+      uniqueKey: `products-${id}-${page}${via ? `-via-${via}` : ``}`,
+    }
+  }
 
-  const crawler = new CheerioCrawler({ requestHandler: router })
-  await enqueueInitial(mode, crawler, countryDef)
-  await crawler.run()
+  // Listings overlap. Persist successful product IDs so migrations keep deduplication.
+  const state = await Actor.getValue(`ALZA_STATE`) as { ids: string[] } ?? { ids: [] }
+  const handled = new Set(state.ids)
+  const persist = () => Actor.setValue(`ALZA_STATE`, { ids: [...handled] })
+  Actor.on(`persistState`, persist)
+  let failed = 0
+  const crawler = new HttpCrawler({
+    ...niceCrawlerOptions,
+    maxRequestRetries: 2,
+    maxRequestsPerCrawl,
+    proxyConfiguration: proxyConfiguration ? await Actor.createProxyConfiguration(proxyConfiguration) : undefined,
+    persistCookiesPerSession: false,
+    preNavigationHooks: [(_context, options) => { options.useHeaderGenerator = false }],
+    async requestHandler ({ request, json }) {
+      if (!json || json.err) throw new Error(`Alza API error at ${request.url}`)
+      const { label, categoryId, section, page, via, forced, product } = request.userData
+      if (label === `FLOORS` || label === `CHILDREN`) {
+        const children = childCategories(json)
+        if (label === `FLOORS` && !children.length) throw new Error(`No Alza categories discovered`)
+        const requests = children.map(child => {
+          if (child.section) return childrenRequest(child.id, true)
+          if (section || label === `FLOORS`) return listingRequest(child.id)
+          if (child.related) return listingRequest(child.id, 1, categoryId)
+          return childrenRequest(child.id)
+        })
+        await crawler.addRequests(requests)
+        return
+      }
+      if (label === `DETAIL`) {
+        if (handled.has(product.pid)) return
+        const variant = productFromApi(json.data, country)
+        if (variant) {
+          // Keep the group ID/URL while using the price of the variant selected on its page.
+          await save([{ ...variant, pid: product.pid, url: product.url, name: product.name, img: product.img }], request)
+          handled.add(product.pid)
+        }
+        return
+      }
+      if (!Array.isArray(json.data) || !Number.isFinite(json.total)) throw new Error(`Invalid Alza listing response`)
+      if (page === 1) {
+        const isSection = !json.total && !json.breadcrumbs?.length
+        const parent = json.breadcrumbs?.at(-2)?.category
+        const parentId = Number((parent?.meta?.href ?? parent?.clientAction?.href)?.match(/\/categor(?:y|ies)\/(\d+)/)?.[1])
+        // Child listings are already contained in their parent. Related categories need their own listing.
+        if (!forced && !isSection && parent?.clientAction?.appLink === `catalogCategory` && parentId !== via) return
+        await crawler.addRequests([childrenRequest(categoryId, isSection)])
+        const pages = Math.ceil(json.total / 25)
+        const requests = []
+        for (let page = 2; page <= pages; page++) requests.push(listingRequest(categoryId, page))
+        await crawler.addRequests(requests)
+      }
+      const products = new Map<string, Output>()
+      const details = []
+      for (const item of json.data) {
+        if (handled.has(String(item.id))) continue
+        const product = productFromApi(item, country)
+        if (!product) continue
+        if (item.variant_type === 1) {
+          details.push({ ...apiRequest(`api/router/legacy/catalog/product/${product.pid}`, `DETAIL`, { product }), uniqueKey: `detail-${product.pid}` })
+        } else products.set(product.pid, product)
+      }
+      // Prioritize variant details over the remainder of a large category.
+      await crawler.addRequests(details, { forefront: true })
+      await save([...products.values()], request)
+      for (const id of products.keys()) handled.add(id)
+    },
+    async failedRequestHandler ({ request, log }) {
+      failed++
+      log.error(`Alza request failed: ${request.url}`, { errors: request.errorMessages })
+    },
+  })
+  let requests
+  if (ids.length) {
+    requests = ids.map(id => listingRequest(id, 1, undefined, true))
+  } else if (mode === MODE.FULL) {
+    requests = [apiRequest(`services/restservice.svc/v1/floors`, `FLOORS`)]
+  } else {
+    requests = [listingRequest(18843339, 1, undefined, true)]
+  }
+  await crawler.run(requests)
+  await persist()
+  if (failed) throw new Error(`${failed} Alza requests failed; output is incomplete`)
+  if (!handled.size) throw new Error(`No Alza products scraped`)
 })

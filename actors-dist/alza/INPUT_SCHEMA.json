@@ -1,0 +1,95 @@
+{
+  "title": "Alza (alza.cz/sk) scraper",
+  "description": "Scrapes Alza products, prices, images and availability through the mobile app API.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Mode",
+      "description": "",
+      "type": "string",
+      "editor": "select",
+      "default": "TEST",
+      "prefill": "TEST",
+      "enum": [
+        "TEST",
+        "FULL",
+        "SINGLE"
+      ],
+      "enumTitles": [
+        "TEST",
+        "FULL",
+        "SINGLE"
+      ]
+    },
+    "country": {
+      "title": "Country",
+      "description": "",
+      "type": "string",
+      "editor": "select",
+      "default": "CZ",
+      "prefill": "CZ",
+      "enum": [
+        "CZ",
+        "SK"
+      ],
+      "enumTitles": [
+        "CZ",
+        "SK"
+      ]
+    },
+    "debug": {
+      "title": "Debug",
+      "description": "Debug mode prints more logs, disables concurrency and other optimizations.",
+      "type": "boolean",
+      "editor": "checkbox",
+      "default": false
+    },
+    "startUrls": {
+      "title": "Starturls",
+      "description": "",
+      "type": "array",
+      "editor": "stringList"
+    },
+    "categoryIds": {
+      "title": "Categoryids",
+      "description": "",
+      "type": "array",
+      "editor": "stringList"
+    },
+    "maxRequestsPerCrawl": {
+      "title": "Maxrequestspercrawl",
+      "description": "",
+      "type": "number",
+      "editor": "number"
+    },
+    "proxyConfiguration": {
+      "title": "Proxy configuration",
+      "description": "Select proxies to be used by your actor.",
+      "type": "object",
+      "editor": "proxy",
+      "default": {
+        "useApifyProxy": true,
+        "apifyProxyGroups": [
+          "RESIDENTIAL"
+        ]
+      },
+      "prefill": {
+        "useApifyProxy": true,
+        "apifyProxyGroups": [
+          "RESIDENTIAL"
+        ]
+      }
+    },
+    "APIFY_USE_MEMORY_REQUEST_QUEUE": {
+      "sectionCaption": "Advanced",
+      "sectionDescription": "Advanced options, use only if you know what you're doing.",
+      "title": "Use in-memory request queue instead of the native one",
+      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "type": "boolean",
+      "default": false,
+      "editor": "checkbox"
+    }
+  },
+  "required": []
+}
