@@ -1,0 +1,17 @@
+# Local files and dependencies
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Generated files
+apify_storage/
+/actors*/**/storage/
+/actors/*.storage/
+/actors/default-dataset-merged.*
+/actors/*.collector.json
+/actors/*.js
+!/actors/*.test.js
+!/actors/*.node-test.js
+/sniffer/*.js
+/testground/dependants/projects/
