@@ -1,0 +1,2 @@
+- Use Apify 3 and Crawlee only; do not retain SDK 2 aliases or compatibility paths.
+- `actors-dist/` is generated/compiled output. Fix actor TypeScript and shared utility sources first, then regenerate distributions; do not hand-patch compiled artifacts.
