@@ -14,7 +14,6 @@ const path = require(`path`)
 const fs = require(`fs`)
 const inspector = require(`inspector`)
 const isCoreModule = require(`is-core-module`)
-const dependencyTree = require(`dependency-tree`)
 const fastGlob = require(`fast-glob`)
 const swc = require(`@swc/core`)
 const { Visitor } = require(`@swc/core/Visitor.js`)
@@ -269,20 +268,7 @@ class ActorVisitor extends Visitor {
 
     /* Collector logic: Dependencies */
     /* === */
-    const dependencyTreeArgs = {
-      filename: filePath,
-      directory: path.dirname(filePath),
-      tsConfig: path.resolve(process.cwd(), `tsconfig.json`), // optional
-      nodeModulesConfig: { entry: `module` },
-      // filter: path => !path.includes('node_modules'), // no node_modules -> only relative deps
-      noTypeDefinitions: true,
-    }
-    const _dependencyTree = dependencyTree(dependencyTreeArgs)
-    const filePathAbsolute = path.resolve(filePath)
-    const _deps = deps(
-      _dependencyTree[filePathAbsolute],
-      path.resolve(__dirname, `../..`, `actors`),
-    )
+    const _deps = deps(path.resolve(filePath), path.resolve(__dirname, `../..`, `actors`))
     collector.localDeps = _deps.localDeps
     collector.npmDeps = _deps.npmDeps
 
