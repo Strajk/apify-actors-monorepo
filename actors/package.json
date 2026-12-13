@@ -14,5 +14,8 @@
   },
   "devDependencies": {
     "global-agent": "^3.0.0"
+  },
+  "scripts": {
+    "test:github-search": "node --test github-repo-search.node-test.js"
   }
 }

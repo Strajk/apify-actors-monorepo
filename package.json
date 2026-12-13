@@ -20,7 +20,6 @@
   "type": "module",
   "dependencies": {
     "@keyv/mongo": "^2.1.6",
-    "@octokit/rest": "^18.12.0",
     "@thi.ng/atom": "^5.1.6",
     "apify-client": "^2.6.0",
     "dotenv": "^16.0.3",

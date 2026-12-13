@@ -1,0 +1,39 @@
+{
+  "title": "GitHub repository search",
+  "description": "Search GitHub repositories with star-sorted pagination, duplicate removal, and rate-limit recovery. Can retrieve more than 1,000 matches, but cannot guarantee complete results for crowded star-count buckets.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "queries": {
+      "title": "Queries",
+      "description": "",
+      "type": "array",
+      "editor": "stringList"
+    },
+    "token": {
+      "title": "Token",
+      "description": "",
+      "type": "string",
+      "editor": "textfield"
+    },
+    "debug": {
+      "title": "Debug",
+      "description": "Debug mode prints more logs, disables concurrency and other optimizations.",
+      "type": "boolean",
+      "editor": "checkbox",
+      "default": false
+    },
+    "APIFY_USE_MEMORY_REQUEST_QUEUE": {
+      "sectionCaption": "Advanced",
+      "sectionDescription": "Advanced options, use only if you know what you're doing.",
+      "title": "Use in-memory request queue instead of the native one",
+      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "type": "boolean",
+      "default": false,
+      "editor": "checkbox"
+    }
+  },
+  "required": [
+    "queries"
+  ]
+}

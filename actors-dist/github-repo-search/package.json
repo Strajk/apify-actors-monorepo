@@ -1,0 +1,27 @@
+{
+  "name": "github-repository-search",
+  "description": "Search GitHub repositories with star-sorted pagination, duplicate removal, and rate-limit recovery. Can retrieve more than 1,000 matches, but cannot guarantee complete results for crowded star-count buckets.",
+  "type": "module",
+  "scripts": {
+    "start": "node ./main.js",
+    "push-to-apify-platform": "npx apify push"
+  },
+  "dependencies": {
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2"
+  },
+  "apify": {
+    "title": "GitHub repository search",
+    "description": "Search GitHub repositories with star-sorted pagination, duplicate removal, and rate-limit recovery. Can retrieve more than 1,000 matches, but cannot guarantee complete results for crowded star-count buckets.",
+    "isPublic": true,
+    "isDeprecated": false,
+    "isAnonymouslyRunnable": true,
+    "notice": "",
+    "pictureUrl": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "categories": [
+      "AUTOMATION"
+    ]
+  }
+}

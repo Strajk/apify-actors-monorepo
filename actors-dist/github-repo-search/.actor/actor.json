@@ -1,0 +1,131 @@
+{
+  "actorSpecification": 1,
+  "name": "github-repository-search",
+  "title": "GitHub repository search",
+  "description": "Search GitHub repositories with star-sorted pagination, duplicate removal, and rate-limit recovery. Can retrieve more than 1,000 matches, but cannot guarantee complete results for crowded star-count buckets.",
+  "version": "0.1.0",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "GitHub repository search",
+      "description": "Search GitHub repositories with star-sorted pagination, duplicate removal, and rate-limit recovery. Can retrieve more than 1,000 matches, but cannot guarantee complete results for crowded star-count buckets.",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "description": "Overview of the most important fields",
+          "transformation": {
+            "fields": [
+              "id",
+              "owner",
+              "name",
+              "url",
+              "fork",
+              "description",
+              "homepage",
+              "size",
+              "stars",
+              "open_issues",
+              "forks",
+              "language",
+              "archived",
+              "disabled",
+              "created_at",
+              "updated_at",
+              "pushed_at"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "columns": [
+              {
+                "label": "ID",
+                "field": "id",
+                "format": "number"
+              },
+              {
+                "label": "Owner",
+                "field": "owner",
+                "format": "text"
+              },
+              {
+                "label": "Name",
+                "field": "name",
+                "format": "text"
+              },
+              {
+                "label": "Url",
+                "field": "url",
+                "format": "link"
+              },
+              {
+                "label": "Fork",
+                "field": "fork",
+                "format": "boolean"
+              },
+              {
+                "label": "Description",
+                "field": "description",
+                "format": "text"
+              },
+              {
+                "label": "Homepage",
+                "field": "homepage",
+                "format": "text"
+              },
+              {
+                "label": "Size",
+                "field": "size",
+                "format": "number"
+              },
+              {
+                "label": "Stars",
+                "field": "stars",
+                "format": "number"
+              },
+              {
+                "label": "Open_issues",
+                "field": "open_issues",
+                "format": "number"
+              },
+              {
+                "label": "Forks",
+                "field": "forks",
+                "format": "number"
+              },
+              {
+                "label": "Language",
+                "field": "language",
+                "format": "text"
+              },
+              {
+                "label": "Archived",
+                "field": "archived",
+                "format": "boolean"
+              },
+              {
+                "label": "Disabled",
+                "field": "disabled",
+                "format": "boolean"
+              },
+              {
+                "label": "Created_at",
+                "field": "created_at",
+                "format": "text"
+              },
+              {
+                "label": "Updated_at",
+                "field": "updated_at",
+                "format": "text"
+              },
+              {
+                "label": "Pushed_at",
+                "field": "pushed_at",
+                "format": "text"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
