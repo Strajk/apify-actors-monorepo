@@ -333,7 +333,8 @@ export function parseEnvFromInput (input) {
   for (const key in input) {
     if (key === key.toUpperCase()) env[key] = input[key]
   }
-  console.log(`[parseEnvFromInput] ${JSON.stringify(env)}`)
+  // Actor inputs may contain credentials; diagnostics must never disclose values.
+  console.log(`[parseEnvFromInput] keys: ${Object.keys(env).join(', ')}`)
   Object.assign(process.env, env)
 }
 
