@@ -303,20 +303,15 @@ class ActorVisitor extends Visitor {
       })
 
     // 💾 package.json
+    const actorManifestPath = path.join(path.dirname(filePath), `package.json`)
+    const actorDependencies = fs.existsSync(actorManifestPath) ? JSON.parse(fs.readFileSync(actorManifestPath, `utf8`)).dependencies ?? {} : {}
     const packageJsonDependencies = collector.npmDeps.reduce((acc, cur) => {
-      acc[cur] = `*`
+      acc[cur] = actorDependencies[cur] ?? `*`
       return acc
     }, {})
-    if (packageJsonDependencies[`crawlee`]) {
-      packageJsonDependencies[`crawlee`] = `*`
-      packageJsonDependencies[`apify3`] = `npm:apify@^3.0.2`
-      delete packageJsonDependencies[`apify`]
-    } else {
-      packageJsonDependencies[`apify`] = `^2.3.2` // old-school cool
-    }
-    if (collector[`apify.version`] === `2`) {
-      packageJsonDependencies[`apify`] = `^2.3.2` // old-school cool
-    }
+    // No production consumers: generate one modern runtime, without SDK aliases.
+    packageJsonDependencies[`apify`] = `^3.7.2`
+    if (packageJsonDependencies[`crawlee`]) packageJsonDependencies[`crawlee`] = `^3.18.2`
 
     const packageJson = {
       name: collector.name,
