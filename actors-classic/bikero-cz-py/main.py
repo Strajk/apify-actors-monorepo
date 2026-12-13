@@ -2,31 +2,50 @@ import logging
 
 import scrapy
 from price_parser import Price
-from scrapy import Request
 
-from utils import PostgresNoDuplicatesPipeline
+from utils import DeduplicateProductsPipeline
 
 logging.getLogger('scrapy').setLevel(logging.WARNING)  # This should be set from "the outside"
 
-HOSTNAME = 'https://www.bikero.cz'
 SHOP = 'bikero-cz'
+
+
+def parse_availability(raw):
+  label = ' '.join((raw or '').split())
+  normalized = label.casefold()
+  in_stock = None
+  source = None
+  # Check negations before 'skladem'; missing/unrecognized labels stay unknown.
+  if any(word in normalized for word in ['není skladem', 'neni skladem', 'nejsou skladem', 'není na skladě', 'neni na sklade', 'neskladem', 'vyprodán', 'vyprodan', 'nedostup', 'není dostup', 'neni dostup']):
+    in_stock = False
+  elif any(word in normalized for word in ['předobjednáv', 'predobjednav', 'očekáváme', 'ocekavame', 'bude skladem', 'skladem od']):
+    in_stock = False
+  elif 'skladem' in normalized:
+    in_stock = True
+    source = 'supplier' if 'dodavatel' in normalized else 'retailer'
+  return {'in_stock': in_stock, 'stock_source': source, 'availability_text': label or None}
 
 
 class ShopSpider(scrapy.Spider):
   name = SHOP
   start_urls = ['https://www.bikero.cz/vyrobci-c56882/']
+  # No production consumers or data: keep this standalone, with local JSONL output.
   custom_settings = {
-    'ITEM_PIPELINES': {
-      PostgresNoDuplicatesPipeline: 1,
-    },
+    'ITEM_PIPELINES': {DeduplicateProductsPipeline: 1},
+    'FEEDS': {'products.jsonl': {'format': 'jsonlines', 'overwrite': True}},
   }
+
+  def __init__(self, start_url=None, *args, **kwargs):
+    super().__init__(*args, **kwargs)
+    if start_url:
+      self.start_urls = [start_url]
 
   def parse(self, response: scrapy.http.Response) -> None:
     item_els = response.css('#ProductsMaster li.leaf a.name')
     for item_el in item_els:
       href = item_el.css('a::attr(href)').extract_first()
       print(f"Found category: {href}")
-      yield Request(HOSTNAME + href, callback=self.parse_category)
+      yield response.follow(href, callback=self.parse_category)
 
   def parse_category(self, response: scrapy.http.Response) -> None:
     print(f"Parsing category: {response.url}")
@@ -35,19 +54,21 @@ class ShopSpider(scrapy.Spider):
       pid = item_el.css('::attr(data-clipboard)').extract_first()
       name = item_el.css('h2 ::text').extract_first()
       img = item_el.css('.image img::attr(data-src)').extract_first()
-      price = item_el.css('.price.vat.primary.user .value::text').extract_first()
-      price_orig = item_el.css('.price.vat.primary.retail .value::text').extract_first(default='')
+      price = item_el.css('.price.vat.primary.user .value').xpath('string(.)').get()
+      reference_price = item_el.css('.price.vat.primary.retail .value').xpath('string(.)').get()
       url = item_el.css('h2 a::attr(href)').extract_first()
-      in_stock = item_el.css('.AvailabilityView .label::text').extract_first() == 'Skladem'
+      availability = parse_availability(item_el.css('.AvailabilityView .label').xpath('string(.)').get())
       product = {
         'shop': SHOP,
         'pid': pid,
         'name': name,
         'img': img,
         'price': Price.fromstring(price).amount_float,
-        'price_orig': Price.fromstring(price_orig).amount_float if price_orig else None,
-        'url': (HOSTNAME + url),
-        'in_stock': in_stock,
+        # Bikero labels this 'Referenční cena', not a pre-discount price.
+        # It can legitimately be lower than the current selling price.
+        'reference_price': Price.fromstring(reference_price).amount_float,
+        'url': response.urljoin(url),
+        **availability,
         'currency': 'CZK',
       }
       print(f"Parsed product: {product}")
