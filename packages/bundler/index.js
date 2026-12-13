@@ -172,6 +172,10 @@ class ActorVisitor extends Visitor {
           key.optional // to be honest not sure which one to use
 
         let kindNative = typeAnnotation.kind // string, number, ...
+        if (type === `TsUnionType`) {
+          const nonNull = typeAnnotation.types.filter(member => member.kind !== `null` && member.kind !== `undefined`)
+          if (nonNull.length === 1) kindNative = nonNull[0].kind
+        }
 
         // Extract comment
         let { example } = extractSmartComments(
