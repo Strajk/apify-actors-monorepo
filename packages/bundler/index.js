@@ -18,7 +18,6 @@ const dependencyTree = require(`dependency-tree`)
 const fastGlob = require(`fast-glob`)
 const swc = require(`@swc/core`)
 const { Visitor } = require(`@swc/core/Visitor.js`)
-const detype = require(`detype`)
 const { capitalize } = require(`lodash`)
 const { toSafeName } = require(`@apify-actors-monorepo/shared/utils.cjs`)
 const deps = require(`./lib/deps`)
@@ -187,8 +186,13 @@ class ActorVisitor extends Visitor {
 
         // TODO: Nicer
         if (!kindNative) {
-          if (type === `TsArrayType`) {
-            kindNative = `TsArrayType` // we can handle 'TsArrayType' in tsTypeToJsonSchema
+          if (type === `TsTypeLiteral`) {
+            kindNative = `object`
+          } else if (type === `TsArrayType`) {
+            // URL-object arrays need the request-list editor; string URL arrays keep stringList.
+            kindNative = keyVal === `urls` && typeAnnotation.elemType.type === `TsTypeLiteral`
+              && typeAnnotation.elemType.members.some(member => member.key?.value === `url`)
+              ? `array` : `TsArrayType`
           } else if (type === `TsTupleType`) {
             kindNative = `array`
           } else if (type === `TsUnionType` && typeAnnotation.types.every(x => x.type === `TsLiteralType`)) { // e.g. mode: `TEST` | `LIVE`,
@@ -589,13 +593,15 @@ class ActorVisitor extends Visitor {
     //   },
     // });
 
-    // B: Extracting dependencies to package.json, copy utils, minimaly compile TS
-    const frontmatterEnd = srcRaw.indexOf(` * */`) + 5
+    // B: Extracting dependencies to package.json, copy utils, minimally compile TS
+    const frontmatterEnd = srcRaw.indexOf(` * */`) === -1 ? 0 : srcRaw.indexOf(` * */`) + 5
     const mainWithoutFrontmatter = srcRaw.slice(frontmatterEnd).trim()
-    const dist = await detype.transform(
-      mainWithoutFrontmatter,
-      filePath,
-    )
+    // SWC already powers schema extraction; use it for compilation too.
+    const { code: dist } = swc.transformSync(mainWithoutFrontmatter, {
+      filename: filePath,
+      jsc: { parser: { syntax: `typescript` }, target: `es2022` },
+      module: { type: `es6` },
+    })
 
     fs.writeFileSync(
       path.resolve(distDir, `main.js`),
