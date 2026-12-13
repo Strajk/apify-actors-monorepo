@@ -12,6 +12,6 @@
   "author": "Pavel 'Strajk' Dolecek <strajk@me.com> (https://www.strajk.me)",
   "license": "ISC",
   "dependencies": {
-    "apify": "~0.21.8"
+    "apify": "^3.7.2"
   }
 }
