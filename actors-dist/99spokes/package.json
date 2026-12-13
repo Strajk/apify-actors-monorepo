@@ -1,0 +1,27 @@
+{
+  "name": "99spokes-99spokes-com-scraper",
+  "description": "Export bikes using the official 99 Spokes API. Requires your own API token.",
+  "type": "module",
+  "scripts": {
+    "start": "node ./main.js",
+    "push-to-apify-platform": "npx apify push"
+  },
+  "dependencies": {
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2"
+  },
+  "apify": {
+    "title": "99spokes (99spokes.com) scraper",
+    "description": "Export bikes using the official 99 Spokes API. Requires your own API token.",
+    "isPublic": false,
+    "isDeprecated": false,
+    "isAnonymouslyRunnable": true,
+    "notice": "",
+    "pictureUrl": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "categories": [
+      "ECOMMERCE"
+    ]
+  }
+}
