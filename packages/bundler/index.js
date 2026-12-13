@@ -36,6 +36,8 @@ if (!glob) {
   }
 }
 
+const actorHeader = /^\s*\/\*\*\r?\n([\s\S]*?)\*\//
+
 // Visitor is "custom SWC plugin"
 class ActorVisitor extends Visitor {
   constructor (collector, rawFile) {
@@ -45,14 +47,8 @@ class ActorVisitor extends Visitor {
   }
 
   visitProgram (node) {
-    // TODO: Nicer parsing
-    const frontmatterStart = this._rawFile.indexOf(`/**`)
-    const frontmatterEnd = this._rawFile.indexOf(` * */`, frontmatterStart)
-    const frontmatterRaw = this._rawFile.slice(frontmatterStart, frontmatterEnd)
-    const frontmatterLines = frontmatterRaw.split(`\n`)
-    // get rid of first and last line
-    frontmatterLines.shift()
-    frontmatterLines.pop()
+    const header = this._rawFile.match(actorHeader)
+    const frontmatterLines = header ? header[1].split(/\r?\n/).slice(0, -1) : []
     const frontmatter = frontmatterLines.reduce((acc, line, lineI) => {
       const regex = /^ \* @([\w\d.]+): (.+)$/ // ` * @actor.name: Instagram scraper`
       const match = line.match(regex)
@@ -64,7 +60,7 @@ class ActorVisitor extends Visitor {
           const multilineEnd = frontmatterLines
             .slice(lineI + 1) // start at the following line
             .findIndex(line => line.startsWith(` * @`) || line.startsWith(` * */`)) // either next property or JSDoc end
-          const multilineLines = frontmatterLines.slice(lineI + 1, lineI + multilineEnd + 1)
+          const multilineLines = frontmatterLines.slice(lineI + 1, multilineEnd === -1 ? undefined : lineI + multilineEnd + 1)
           // ' *   '.length === 5
           const multiline = multilineLines.map(line => line.slice(5)).join(`  \n`) // double space at the end to prevent markdown merging lines
           val = multiline
@@ -76,6 +72,7 @@ class ActorVisitor extends Visitor {
       return acc
     }, {})
     // { "title": "Instagram scraper", "dockerfile": "FROM node:latest" }
+    frontmatter.title ||= this._collector.title
     if (!frontmatter.name) frontmatter.name = toSafeName(frontmatter.title)
     if (!frontmatter.version) frontmatter.version = `0.1` // double check what is the lowest version for Apify
     if (!frontmatter.buildTag) frontmatter.buildTag = `latest` // double check what exactly is a logic behind this
@@ -262,7 +259,7 @@ class ActorVisitor extends Visitor {
     ensureDirSync(distDir, { purgeContent: true })
 
     // variable to store all the collected information
-    const collector = {}
+    const collector = { title: fileBasenameNoExtension }
 
     const srcRaw = fs.readFileSync(filePath, `utf8`)
 
@@ -443,7 +440,7 @@ class ActorVisitor extends Visitor {
     let readmeMd = stripIndent(`
       # ${collector.title}
       
-      ${collector.readme ?? collector.description}  
+      ${collector.readme ?? collector.description ?? ``}
     `)
 
     if (collector[`apify.proxyAllow`]) {
@@ -576,8 +573,7 @@ class ActorVisitor extends Visitor {
     // });
 
     // B: Extracting dependencies to package.json, copy utils, minimally compile TS
-    const frontmatterEnd = srcRaw.indexOf(` * */`) === -1 ? 0 : srcRaw.indexOf(` * */`) + 5
-    const mainWithoutFrontmatter = srcRaw.slice(frontmatterEnd).trim()
+    const mainWithoutFrontmatter = srcRaw.replace(actorHeader, ``).trim()
     // SWC already powers schema extraction; use it for compilation too.
     const { code: dist } = swc.transformSync(mainWithoutFrontmatter, {
       filename: filePath,
