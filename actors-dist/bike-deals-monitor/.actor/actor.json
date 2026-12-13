@@ -1,0 +1,83 @@
+{
+  "actorSpecification": 1,
+  "name": "bike-shop-deals-banner-monitor",
+  "title": "Bike shop deals banner monitor",
+  "description": "Detects changes to selected bike-shop banners by comparing readable text, links and images with saved snapshots.",
+  "version": "0.1.0",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Bike shop deals banner monitor",
+      "description": "Detects changes to selected bike-shop banners by comparing readable text, links and images with saved snapshots.",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "description": "Overview of the most important fields",
+          "transformation": {
+            "fields": [
+              "shop",
+              "url",
+              "selector",
+              "status",
+              "checkedAt",
+              "previousCheckedAt",
+              "previousHash",
+              "contentHash",
+              "snapshot"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "columns": [
+              {
+                "label": "Shop",
+                "field": "shop",
+                "format": "text"
+              },
+              {
+                "label": "Url",
+                "field": "url",
+                "format": "link"
+              },
+              {
+                "label": "Selector",
+                "field": "selector",
+                "format": "text"
+              },
+              {
+                "label": "Status",
+                "field": "status",
+                "format": "text"
+              },
+              {
+                "label": "Checked At",
+                "field": "checkedAt",
+                "format": "text"
+              },
+              {
+                "label": "Previous Checked At",
+                "field": "previousCheckedAt",
+                "format": "text"
+              },
+              {
+                "label": "Previous Hash",
+                "field": "previousHash",
+                "format": "text"
+              },
+              {
+                "label": "Content Hash",
+                "field": "contentHash",
+                "format": "text"
+              },
+              {
+                "label": "Snapshot",
+                "field": "snapshot",
+                "format": "array"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "bike-shop-deals-banner-monitor",
+  "description": "Detects changes to selected bike-shop banners by comparing readable text, links and images with saved snapshots.",
+  "type": "module",
+  "scripts": {
+    "start": "node ./main.js",
+    "push-to-apify-platform": "npx apify push"
+  },
+  "dependencies": {
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2"
+  },
+  "apify": {
+    "title": "Bike shop deals banner monitor",
+    "description": "Detects changes to selected bike-shop banners by comparing readable text, links and images with saved snapshots.",
+    "isPublic": true,
+    "isDeprecated": false,
+    "isAnonymouslyRunnable": true,
+    "notice": "",
+    "pictureUrl": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "categories": [
+      "ECOMMERCE",
+      "AUTOMATION"
+    ]
+  }
+}
