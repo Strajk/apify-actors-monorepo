@@ -1,24 +1,25 @@
 {
   "type": "module",
   "dependencies": {
-    "got-scraping": "^3.2.11",
     "@apify/log": "^2.1.4",
+    "@crawlee/browser-pool": "^3.18.2",
     "@crawlee/memory-storage": "^3.18.2",
     "@elastic/elasticsearch": "^8.2.1",
-    "apify": "2.3.2",
-    "apify3": "npm:apify@^3.0.2",
-    "crawlee": "3.1.1",
+    "@extractus/article-extractor": "^9.0.1",
+    "apify": "^3.7.2",
+    "cheerio": "^1.2.0",
+    "crawlee": "^3.18.2",
     "filenamify": "^5.1.1",
+    "got-scraping": "^3.2.13",
     "pg": "^8.8.0",
     "pg-connection-string": "^2.5.0",
-    "pg-promise": "^10.12.0",
-    "cheerio": "^1.2.0",
-    "@extractus/article-extractor": "^9.0.1"
+    "pg-promise": "^10.12.0"
   },
   "devDependencies": {
     "global-agent": "^3.0.0"
   },
   "scripts": {
+    "test:runtime": "node --test _utils/runtime.node-test.js",
     "test:github-search": "node --test github-repo-search.node-test.js",
     "test:canyon": "node --test canyon-com.node-test.js",
     "test:smart-content": "node --test website-content-crawler-smart.node-test.js"
