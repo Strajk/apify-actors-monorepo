@@ -191,16 +191,14 @@ export async function save (objs, request) {
   if (!Array.isArray(objs)) objs = [objs]
   if (objs.length === 0) return console.log(`No data to save.`)
 
-  // Diagnostic request context is optional: existing callers use save(objs).
-  // Remove duplicates by pid, in edge cases can happen when paginating
-  objs = objs.reduce((acc, obj) => {
-    if (acc.some((o) => o.pid === obj.pid)) {
-      console.log(`Duplicate pid ${obj.pid} found. Skipping.`, { url: request?.url, obj })
-    } else {
-      acc.push(obj)
-    }
-    return acc
-  }, [])
+  // Keep the first occurrence per batch; rows without a product ID are distinct.
+  const seen = new Set()
+  objs = objs.filter(({ pid }) => {
+    if (pid == null || pid === ``) return true
+    if (seen.has(pid)) return false
+    seen.add(pid)
+    return true
+  })
 
   const objsExtended = await Promise.all(objs.map(async (obj) => {
     const objExtended = {

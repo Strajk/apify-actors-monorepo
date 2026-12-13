@@ -191,6 +191,15 @@ export async function save (objs) {
   if (!Array.isArray(objs)) objs = [objs]
   if (objs.length === 0) return console.log(`No data to save.`)
 
+  // Keep the first occurrence per batch; rows without a product ID are distinct.
+  const seen = new Set()
+  objs = objs.filter(({ pid }) => {
+    if (pid == null || pid === ``) return true
+    if (seen.has(pid)) return false
+    seen.add(pid)
+    return true
+  })
+
   const objsExtended = await Promise.all(objs.map(async (obj) => {
     const objExtended = {
       ...obj,
