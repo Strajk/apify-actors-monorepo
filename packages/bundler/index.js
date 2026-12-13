@@ -82,7 +82,7 @@ class ActorVisitor extends Visitor {
     if (!frontmatter.env) frontmatter.env = null // double check parsing env if present
 
     // We don't have enough information to determine the template yet,
-    // let's determine it by detecting the call to Apify.XXXCrawler and possible override it then
+    // let's determine it by detecting the Crawlee constructor and possible override it then
     // On a second though, that:
     // ExpressionStatement > NewExpression > PropertyAccessExpression > Identifier with expression = Apify & name.endsWith Crawler might be overkill
     // let's just regex the whole file content for now
@@ -352,6 +352,7 @@ class ActorVisitor extends Visitor {
 
     // 💾 Dockerfile
     const dockerfile = collector.dockerfile
+    if (!dockerfile) throw new Error(`[Bundler] Dockerfile template not found`)
     const dockerfileLines = dockerfile.split(`\n`)
     const lineWithFrom = dockerfileLines.findIndex((line) => line.startsWith(`FROM`))
     if (collector.dockerfileAfterFrom) {
@@ -774,13 +775,13 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
     memoryMbytes: 1024,
   }
 
-  const match = rawContent.match(/new (Apify\.)?(\w+)Crawler\(/) // Support both v2 `new Apify.CheerioCrawler` and v3 `new CheerioCrawler`
+  const match = rawContent.match(/new (\w+)Crawler\(/)
   if (!match) {
     console.warn(`Could not determine crawler type`)
     return {
       template: `getting_started_node`, // -> low memory
       dockerfile: stripIndent(`
-          FROM apify/actor-node:16
+          FROM apify/actor-node:24
           
           COPY package.json ./
           
@@ -794,7 +795,7 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
   }
 
   // override
-  const crawlerName = dockerfileTemplate ?? match[2] // Basic, Cheerio, Puppeteer, Playwright
+  const crawlerName = dockerfileTemplate ?? match[1] // Basic, Cheerio, Puppeteer, Playwright
   switch (crawlerName) {
     case `Basic`:
     default:
@@ -803,7 +804,7 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
         defaultRunOptions,
         // TODO: Same as Cheerio, is that correct?
         dockerfile: stripIndent(`
-          FROM apify/actor-node:16
+          FROM apify/actor-node:24
           
           COPY package.json ./
           
@@ -818,7 +819,7 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
         crawlerName: `Cheerio`,
         defaultRunOptions,
         dockerfile: stripIndent(`
-          FROM apify/actor-node:16
+          FROM apify/actor-node:24
           
           COPY package.json ./
           
@@ -833,7 +834,7 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
         crawlerName: `Puppeteer`,
         defaultRunOptions: { ...defaultRunOptions, memoryMbytes: 4096 },
         dockerfile: stripIndent(`
-          FROM apify/actor-node-puppeteer-chrome:16
+          FROM apify/actor-node-puppeteer-chrome:24
           
           COPY package.json ./
           
@@ -851,7 +852,7 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
         // OPINION WARNING: Using Firefox!
         // TODO: Allow specifying browser
         dockerfile: stripIndent(`
-          FROM apify/actor-node-playwright-firefox:16
+          FROM apify/actor-node-playwright-firefox:24
           
           COPY package.json ./
           
