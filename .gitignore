@@ -1,4 +1,6 @@
 # Local files and dependencies
+# IDE request history can contain credentials.
+.idea/
 .env
 .env.*
 !.env.example
