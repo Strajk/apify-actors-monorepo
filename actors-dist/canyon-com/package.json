@@ -1,0 +1,28 @@
+{
+  "name": "canyon-bicycle-and-component-scraper",
+  "description": "Scrapes Canyon bicycles, prices, availability and all component specifications for one locale.",
+  "type": "module",
+  "scripts": {
+    "start": "node ./main.js",
+    "push-to-apify-platform": "npx apify push"
+  },
+  "dependencies": {
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2",
+    "cheerio": "^1.2.0"
+  },
+  "apify": {
+    "title": "Canyon bicycle and component scraper",
+    "description": "Scrapes Canyon bicycles, prices, availability and all component specifications for one locale.",
+    "isPublic": true,
+    "isDeprecated": false,
+    "isAnonymouslyRunnable": true,
+    "notice": "",
+    "pictureUrl": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "categories": [
+      "ECOMMERCE"
+    ]
+  }
+}

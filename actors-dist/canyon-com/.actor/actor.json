@@ -1,0 +1,89 @@
+{
+  "actorSpecification": 1,
+  "name": "canyon-bicycle-and-component-scraper",
+  "title": "Canyon bicycle and component scraper",
+  "description": "Scrapes Canyon bicycles, prices, availability and all component specifications for one locale.",
+  "version": "0.1.0",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Canyon bicycle and component scraper",
+      "description": "Scrapes Canyon bicycles, prices, availability and all component specifications for one locale.",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "description": "Overview of the most important fields",
+          "transformation": {
+            "fields": [
+              "pid",
+              "name",
+              "family",
+              "url",
+              "img",
+              "currentPrice",
+              "originalPrice",
+              "currency",
+              "inStock",
+              "components"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "columns": [
+              {
+                "label": "Pid",
+                "field": "pid",
+                "format": "text"
+              },
+              {
+                "label": "Name",
+                "field": "name",
+                "format": "text"
+              },
+              {
+                "label": "Family",
+                "field": "family",
+                "format": "text"
+              },
+              {
+                "label": "Url",
+                "field": "url",
+                "format": "link"
+              },
+              {
+                "label": "Img",
+                "field": "img",
+                "format": "image"
+              },
+              {
+                "label": "Current Price",
+                "field": "currentPrice",
+                "format": "number"
+              },
+              {
+                "label": "Original Price",
+                "field": "originalPrice",
+                "format": "number"
+              },
+              {
+                "label": "Currency",
+                "field": "currency",
+                "format": "text"
+              },
+              {
+                "label": "In Stock",
+                "field": "inStock",
+                "format": "boolean"
+              },
+              {
+                "label": "Components",
+                "field": "components",
+                "format": "array"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

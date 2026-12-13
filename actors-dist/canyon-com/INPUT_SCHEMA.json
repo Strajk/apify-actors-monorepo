@@ -1,0 +1,61 @@
+{
+  "title": "Canyon bicycle and component scraper",
+  "description": "Scrapes Canyon bicycles, prices, availability and all component specifications for one locale.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Mode",
+      "description": "",
+      "type": "string",
+      "editor": "select",
+      "default": "FULL",
+      "prefill": "FULL",
+      "enum": [
+        "FULL",
+        "TEST_LIST",
+        "TEST_ITEM"
+      ],
+      "enumTitles": [
+        "FULL",
+        "TEST_LIST",
+        "TEST_ITEM"
+      ]
+    },
+    "baseUrl": {
+      "title": "Baseurl",
+      "description": "",
+      "type": "string",
+      "editor": "textfield"
+    },
+    "urls": {
+      "title": "Urls",
+      "description": "",
+      "type": "array",
+      "editor": "stringList"
+    },
+    "debug": {
+      "title": "Debug",
+      "description": "Debug mode prints more logs, disables concurrency and other optimizations.",
+      "type": "boolean",
+      "editor": "checkbox",
+      "default": false
+    },
+    "maxRequests": {
+      "title": "Maxrequests",
+      "description": "",
+      "type": "number",
+      "editor": "number"
+    },
+    "APIFY_USE_MEMORY_REQUEST_QUEUE": {
+      "sectionCaption": "Advanced",
+      "sectionDescription": "Advanced options, use only if you know what you're doing.",
+      "title": "Use in-memory request queue instead of the native one",
+      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "type": "boolean",
+      "default": false,
+      "editor": "checkbox"
+    }
+  },
+  "required": []
+}
