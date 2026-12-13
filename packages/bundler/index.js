@@ -185,7 +185,7 @@ class ActorVisitor extends Visitor {
 
         // TODO: Nicer
         if (!kindNative) {
-          if (type === `TsTypeLiteral`) {
+          if (type === `TsTypeLiteral` || (type === `TsTypeReference` && typeAnnotation.typeName.value === `Record`)) {
             kindNative = `object`
           } else if (type === `TsArrayType`) {
             // URL-object arrays need the request-list editor; string URL arrays keep stringList.

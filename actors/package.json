@@ -22,6 +22,7 @@
     "test:runtime": "node --test _utils/runtime.node-test.js",
     "test:github-search": "node --test github-repo-search.node-test.js",
     "test:canyon": "node --test canyon-com.node-test.js",
-    "test:smart-content": "node --test website-content-crawler-smart.node-test.js"
+    "test:smart-content": "node --test website-content-crawler-smart.node-test.js",
+    "test:bike-deals": "node --test bike-deals-monitor.node-test.js"
   }
 }
