@@ -738,6 +738,7 @@ function tsTypeToOutputSchema (type, key) {
         format: `object`,
       }
     case `array`:
+    case `TsArrayType`:
       return {
         format: `array`,
       }
