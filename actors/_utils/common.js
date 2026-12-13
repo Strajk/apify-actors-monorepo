@@ -282,7 +282,10 @@ export async function save (objs) {
     const queryString = `
         INSERT INTO public."${process.env.PG_DATA_TABLE}" (${getColumns(objsPgData)})
         VALUES (${getValues(objsPgData)})
-        ON CONFLICT DO NOTHING
+        ON CONFLICT (shop, pid) DO UPDATE SET
+          name = EXCLUDED.name,
+          url = EXCLUDED.url,
+          img = EXCLUDED.img
     `
     try {
       const { rowCount } = await pgClientNormalized.query(queryString)
