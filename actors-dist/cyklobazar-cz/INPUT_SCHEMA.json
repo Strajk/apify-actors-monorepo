@@ -1,0 +1,31 @@
+{
+  "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
+  "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Urls",
+      "description": "",
+      "type": "array",
+      "editor": "requestListSources",
+      "prefill": [
+        {
+          "url": "https://www.cyklobazar.cz/u/moMPoDQ53Gmv0/jiri-vitek"
+        }
+      ]
+    },
+    "APIFY_USE_MEMORY_REQUEST_QUEUE": {
+      "sectionCaption": "Advanced",
+      "sectionDescription": "Advanced options, use only if you know what you're doing.",
+      "title": "Use in-memory request queue instead of the native one",
+      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "type": "boolean",
+      "default": false,
+      "editor": "checkbox"
+    }
+  },
+  "required": [
+    "urls"
+  ]
+}

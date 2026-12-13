@@ -1,0 +1,27 @@
+{
+  "name": "cyklobazar-cyklobazar-cz-scraper-rss",
+  "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+  "type": "module",
+  "scripts": {
+    "start": "node ./main.js",
+    "push-to-apify-platform": "npx apify push"
+  },
+  "dependencies": {
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2"
+  },
+  "apify": {
+    "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
+    "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+    "isPublic": true,
+    "isDeprecated": false,
+    "isAnonymouslyRunnable": true,
+    "notice": "",
+    "pictureUrl": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "categories": [
+      "ECOMMERCE"
+    ]
+  }
+}

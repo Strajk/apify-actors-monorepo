@@ -1,0 +1,77 @@
+{
+  "actorSpecification": 1,
+  "name": "cyklobazar-cyklobazar-cz-scraper-rss",
+  "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
+  "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+  "version": "0.1.0",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
+      "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "description": "Overview of the most important fields",
+          "transformation": {
+            "fields": [
+              "title",
+              "price",
+              "priceCurrency",
+              "priceRaw",
+              "description",
+              "link",
+              "guid",
+              "pubDate"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "columns": [
+              {
+                "label": "Title",
+                "field": "title",
+                "format": "text"
+              },
+              {
+                "label": "Price",
+                "field": "price",
+                "format": "number"
+              },
+              {
+                "label": "Price Currency",
+                "field": "priceCurrency",
+                "format": "text"
+              },
+              {
+                "label": "Price Raw",
+                "field": "priceRaw",
+                "format": "text"
+              },
+              {
+                "label": "Description",
+                "field": "description",
+                "format": "text"
+              },
+              {
+                "label": "Link",
+                "field": "link",
+                "format": "text"
+              },
+              {
+                "label": "Guid",
+                "field": "guid",
+                "format": "text"
+              },
+              {
+                "label": "Pub Date",
+                "field": "pubDate",
+                "format": "text"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
