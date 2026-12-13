@@ -44,7 +44,7 @@ export async function init ({ actorNameOverride }, restInput) {
     Configuration.getGlobalConfig().useStorageClient(new MemoryStorage())
   }
 
-  if (process.env.APIFY_IS_AT_HOME) {
+  if (!actorName) {
     actorName = actorNameOverride ?? process.env.APIFY_ACTOR_ID // Name would be better, but it's not in ENV
   }
 
