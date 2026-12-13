@@ -282,12 +282,13 @@ export async function save (objs, request) {
 
     // TODO: "ON CONFLICT" part causes more problems, it returns all rows as modified, screwing up the stats
     const queryString = `
-        INSERT INTO public."${process.env.PG_DATA_TABLE}" (${getColumns(objsPgData)})
+        INSERT INTO public."${process.env.PG_DATA_TABLE}" AS product (${getColumns(objsPgData)})
         VALUES (${getValues(objsPgData)})
         ON CONFLICT (shop, pid) DO UPDATE SET
           name = EXCLUDED.name,
           url = EXCLUDED.url,
-          img = EXCLUDED.img
+          img = EXCLUDED.img,
+          other = COALESCE(EXCLUDED.other, product.other)
     `
 
     let rowCountData, rowCountPrice

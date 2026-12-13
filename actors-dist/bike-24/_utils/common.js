@@ -268,6 +268,7 @@ export async function save (objs) {
       name: obj.name,
       url: obj.url,
       img: obj.img,
+      other: obj.other,
     }))
 
     const objsPgDataPrice = objs.map((obj) => ({
@@ -280,12 +281,13 @@ export async function save (objs) {
     }))
 
     const queryString = `
-        INSERT INTO public."${process.env.PG_DATA_TABLE}" (${getColumns(objsPgData)})
+        INSERT INTO public."${process.env.PG_DATA_TABLE}" AS product (${getColumns(objsPgData)})
         VALUES (${getValues(objsPgData)})
         ON CONFLICT (shop, pid) DO UPDATE SET
           name = EXCLUDED.name,
           url = EXCLUDED.url,
-          img = EXCLUDED.img
+          img = EXCLUDED.img,
+          other = COALESCE(EXCLUDED.other, product.other)
     `
     try {
       const { rowCount } = await pgClientNormalized.query(queryString)
@@ -336,6 +338,7 @@ function getValues (objs) {
     if (typeof value === `string`) return `'${value.replace(/'/g, `''`)}'`
     // convert to DB specific null
     if (typeof value === `undefined` || value === null) return `NULL`
+    if (typeof value === `object`) return `'${JSON.stringify(value).replace(/'/g, `''`)}'`
     return value
   }).join(`, `)).join(`), (`)
 }
