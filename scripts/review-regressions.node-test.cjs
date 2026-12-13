@@ -55,3 +55,27 @@ test('save without request deduplicates product batches', async () => {
     assert.deepEqual(sql.match(/'test', '\d+'/g), ["'test', '123'", "'test', '456'"])
   }
 })
+for (const sourcePath of ['actors/bike-24.ts', 'actors-dist/bike-24/main.js']) {
+  test(`${sourcePath} bootstrap forwards proxy session and credentials`, async () => {
+    const source = fs.readFileSync(path.join(root, sourcePath), 'utf8') + '\nexports.testUnblock = unblock;'
+    let launchOptions, proxySession
+    const browser = {
+      async newContext () { return { async addCookies () {}, async newPage () { return { async route () {}, async goto () {}, context () { return { async cookies () { return [] } } } } } } },
+      async close () {},
+    }
+    const mocks = {
+      apify: { Actor: { main () {} } },
+      crawlee: { createCheerioRouter: () => ({ addHandler () {} }), utils: { async sleep () {} } },
+      playwright: { firefox: { async launch (options) { launchOptions = options; return browser } } },
+      '@crawlee/core': {}, './_utils/common.js': {},
+    }
+    const module = { exports: {} }
+    vm.runInNewContext(swc.transformSync(source, { jsc: { parser: { syntax: 'typescript' }, target: 'es2022' }, module: { type: 'commonjs' } }).code,
+      { module, exports: module.exports, require: id => id in mocks ? mocks[id] : require(id), console })
+    await module.exports.testUnblock({ id: 'session-123' }, { async newUrl (id) { proxySession = id; return 'http://user:p%40ss@proxy.example:8000' } })
+    assert.equal(proxySession, 'session-123')
+    assert.equal(launchOptions.proxy.server, 'http://proxy.example:8000')
+    assert.equal(launchOptions.proxy.username, 'user')
+    assert.equal(launchOptions.proxy.password, 'p@ss')
+  })
+}

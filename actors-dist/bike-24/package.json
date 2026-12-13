@@ -7,17 +7,17 @@
     "push-to-apify-platform": "npx apify push"
   },
   "dependencies": {
-    "apify3": "npm:apify@^3.0.2",
-    "crawlee": "*",
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2",
     "playwright": "*",
     "@crawlee/core": "*",
-    "pg": "*",
-    "pg-connection-string": "*",
+    "pg": "^8.8.0",
+    "pg-connection-string": "^2.5.0",
     "dotenv": "*",
     "find-config": "*",
-    "@elastic/elasticsearch": "*",
-    "filenamify": "*",
-    "@crawlee/memory-storage": "*"
+    "@elastic/elasticsearch": "^8.2.1",
+    "filenamify": "^5.1.1",
+    "@crawlee/memory-storage": "^3.18.2"
   },
   "apify": {
     "title": "Bike24 (bike24.de) scraper",

@@ -9,11 +9,11 @@
  * */
 
 import { URL } from "node:url"
-import { Actor } from "apify3"
+import { Actor } from "apify"
 import { CheerioCrawler, createCheerioRouter, utils as crawleeUtils } from "crawlee"
 import playwright from "playwright"
 import { Session } from "@crawlee/core"
-import { init, save } from "./_utils/common.js"
+import { init, niceCrawlerOptions, save } from "./_utils/common.js"
 
 const LABELS = {
   INDEX: `INDEX`,
@@ -130,9 +130,8 @@ void Actor.main(async () => {
 
   await init({ actorNameOverride: `bike-24` }, rest)
   const crawler = new CheerioCrawler({
+    ...niceCrawlerOptions,
     proxyConfiguration,
-    maxConcurrency: 1,
-    maxRequestRetries: 0,
     sessionPoolOptions: {
       maxPoolSize: 1, // not brave enough for concurrency
       sessionOptions: {
@@ -163,10 +162,16 @@ void Actor.main(async () => {
 })
 
 async function unblock (session: Session, proxyConfiguration) {
+  // Bootstrap cookies through the same proxy session as subsequent crawl requests.
+  const proxyUrl = proxyConfiguration ? new URL(await proxyConfiguration.newUrl(session.id)) : undefined
   const browser = await playwright.firefox.launch({
     headless: true, // NOTE: uncomment for debugging
     // TODO: Better pattern to handle both proxy and no proxy
-    proxy: proxyConfiguration ? { server: await proxyConfiguration.newUrl(session.id) } : undefined,
+    proxy: proxyUrl ? {
+      server: `${proxyUrl.protocol}//${proxyUrl.host}`,
+      username: decodeURIComponent(proxyUrl.username),
+      password: decodeURIComponent(proxyUrl.password),
+    } : undefined,
     // proxy: { server: `http://127.0.0.1:9090` }, // NOTE: uncomment for debugging with MITM
   })
   const browserContext = await browser.newContext({ ignoreHTTPSErrors: true })
@@ -207,13 +212,13 @@ async function unblock (session: Session, proxyConfiguration) {
 
   await page.goto(`https://www.bike24.com/brands/shimano`)
   // Wait for some time to pass basic Cloudflare Javascript checks
-  await crawleeUtils.sleep(5000) // TODO: Be smarter, 3000s is enough for r2-bike.com, but not for g2.com
+  await crawleeUtils.sleep(3000) // TODO: Be smarter, 3000s is enough for r2-bike.com, but not for g2.com
   // Get all cookies and store them for subsequent requests
   const cookies = await page.context().cookies()
-  // eslint-disable-next-line dot-notation
-  const cfCookie = cookies.find((c) => c.name === `__cf_bm`).value
-  console.log(`[SESSION] Cloudflare cookie "__cf_bm": ${cfCookie ?? `😱😱😱 not found`}`)
-  session.userData = { headers: headersToSet, cookies }
+  // Keep the last cookie of each name, matching the current distribution's behavior.
+  const cookiesMap = new Map()
+  cookies.forEach(c => cookiesMap.set(c.name, c))
+  session.userData = { headers: headersToSet, cookies: Array.from(cookiesMap.values()) }
   await browser.close()
 }
 

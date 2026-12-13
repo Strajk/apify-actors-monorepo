@@ -1,4 +1,4 @@
-FROM apify/actor-node-playwright-firefox:16
+FROM apify/actor-node-playwright-firefox:24
 
 COPY package.json ./
 

@@ -3,6 +3,7 @@
   "dependencies": {
     "got-scraping": "^3.2.11",
     "@apify/log": "^2.1.4",
+    "@crawlee/memory-storage": "^3.18.2",
     "@elastic/elasticsearch": "^8.2.1",
     "apify": "2.3.2",
     "apify3": "npm:apify@^3.0.2",
