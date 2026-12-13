@@ -3,8 +3,10 @@ const { test } = require('node:test')
 const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
+const { execFileSync } = require('node:child_process')
 const root = path.resolve(__dirname, '..')
 const swc = require(require.resolve('@swc/core', { paths: [path.join(root, 'packages/bundler')] }))
+const deps = require('../packages/bundler/lib/deps')
 function loadCommon () {
   const queries = []
   const logs = []
@@ -34,6 +36,27 @@ test('input environment configuration never logs credential values', () => {
   api.parseEnvFromInput({ PG_CONNECTION_STRING_NORMALIZED: 'sentinel-secret', debug: true })
   assert.ok(!JSON.stringify(logs).includes('sentinel-secret'))
   assert.ok(JSON.stringify(logs).includes('PG_CONNECTION_STRING_NORMALIZED'))
+})
+
+const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0'))
+for (const entry of tracked) {
+  if (!/^actors\/[^/]+\.ts$/.test(entry)) continue
+  test(`${entry} has tracked local runtime dependencies`, () => {
+    for (const local of deps(path.join(root, entry), root).localDeps) {
+      assert.ok(tracked.has(local), `Untracked runtime module: ${local}`)
+    }
+  })
+}
+
+test('documented checks have versioned tests and fixtures', () => {
+  for (const file of [
+    'actors/_utils/runtime.node-test.js',
+    'actors/fixtures/canyon/gravel-list.html',
+    'actors/fixtures/canyon/ultimate.html',
+    'actors-classic/bikero-cz-py/utils.py',
+    'actors-classic/bikero-cz-py/test_scraper.py',
+    'actors-classic/bikero-cz-py/fixtures/supplier-stock.html',
+  ]) assert.ok(tracked.has(file), `Untracked verification asset: ${file}`)
 })
 
 const product = { pid: '123', name: 'Bike', url: 'https://example.com', currentPrice: 100, currency: 'CZK' }

@@ -10,6 +10,7 @@
     "lint-examples": "eslint testground/example-base testground/example-bundled",
     "lint-dependants": "eslint testground/dependants/projects",
     "test": "jest packages",
+    "test:review-fixes": "node --test scripts/review-regressions.node-test.cjs && jest --runInBand actors/alza.test.js",
     "tools:clone-actors": "node scripts/clone-actors.js",
     "tools:fetch-actors-metadata": "node ./scripts/fetch-actors-metadata.js",
     "chore:ncu": "ncu && for dir in packages/*; do (cd $dir && ncu); done",
@@ -62,7 +63,8 @@
   "jest": {
     "testEnvironment": "node",
     "testMatch": [
-      "<rootDir>/actors/*.test.js"
+      "<rootDir>/actors/*.test.js",
+      "<rootDir>/packages/**/*.test.js"
     ]
   }
 }
