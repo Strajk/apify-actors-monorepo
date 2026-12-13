@@ -1,0 +1,29 @@
+{
+  "name": "smart-website-content-crawler",
+  "description": "Extracts readable article or main-page text from supplied URLs, with bounded same-origin link discovery.",
+  "type": "module",
+  "scripts": {
+    "start": "node ./main.js",
+    "push-to-apify-platform": "npx apify push"
+  },
+  "dependencies": {
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2",
+    "cheerio": "^1.2.0",
+    "@extractus/article-extractor": "^9.0.1"
+  },
+  "apify": {
+    "title": "Smart website content crawler",
+    "description": "Extracts readable article or main-page text from supplied URLs, with bounded same-origin link discovery.",
+    "isPublic": true,
+    "isDeprecated": false,
+    "isAnonymouslyRunnable": true,
+    "notice": "",
+    "pictureUrl": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "categories": [
+      "AUTOMATION"
+    ]
+  }
+}

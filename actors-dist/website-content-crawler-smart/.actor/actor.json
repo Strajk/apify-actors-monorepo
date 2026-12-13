@@ -1,0 +1,83 @@
+{
+  "actorSpecification": 1,
+  "name": "smart-website-content-crawler",
+  "title": "Smart website content crawler",
+  "description": "Extracts readable article or main-page text from supplied URLs, with bounded same-origin link discovery.",
+  "version": "0.1.0",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Smart website content crawler",
+      "description": "Extracts readable article or main-page text from supplied URLs, with bounded same-origin link discovery.",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "description": "Overview of the most important fields",
+          "transformation": {
+            "fields": [
+              "url",
+              "canonicalUrl",
+              "title",
+              "text",
+              "description",
+              "author",
+              "published",
+              "image",
+              "method"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "columns": [
+              {
+                "label": "Url",
+                "field": "url",
+                "format": "link"
+              },
+              {
+                "label": "Canonical Url",
+                "field": "canonicalUrl",
+                "format": "link"
+              },
+              {
+                "label": "Title",
+                "field": "title",
+                "format": "text"
+              },
+              {
+                "label": "Text",
+                "field": "text",
+                "format": "text"
+              },
+              {
+                "label": "Description",
+                "field": "description",
+                "format": "text"
+              },
+              {
+                "label": "Author",
+                "field": "author",
+                "format": "text"
+              },
+              {
+                "label": "Published",
+                "field": "published",
+                "format": "text"
+              },
+              {
+                "label": "Image",
+                "field": "image",
+                "format": "image"
+              },
+              {
+                "label": "Method",
+                "field": "method",
+                "format": "text"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

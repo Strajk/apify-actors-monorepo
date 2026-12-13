@@ -1,0 +1,45 @@
+{
+  "title": "Smart website content crawler",
+  "description": "Extracts readable article or main-page text from supplied URLs, with bounded same-origin link discovery.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Urls",
+      "description": "",
+      "type": "array",
+      "editor": "stringList"
+    },
+    "maxRequests": {
+      "title": "Maxrequests",
+      "description": "",
+      "type": "number",
+      "editor": "number"
+    },
+    "maxDepth": {
+      "title": "Maxdepth",
+      "description": "",
+      "type": "number",
+      "editor": "number"
+    },
+    "debug": {
+      "title": "Debug",
+      "description": "Debug mode prints more logs, disables concurrency and other optimizations.",
+      "type": "boolean",
+      "editor": "checkbox",
+      "default": false
+    },
+    "APIFY_USE_MEMORY_REQUEST_QUEUE": {
+      "sectionCaption": "Advanced",
+      "sectionDescription": "Advanced options, use only if you know what you're doing.",
+      "title": "Use in-memory request queue instead of the native one",
+      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "type": "boolean",
+      "default": false,
+      "editor": "checkbox"
+    }
+  },
+  "required": [
+    "urls"
+  ]
+}
