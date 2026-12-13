@@ -338,6 +338,12 @@ export function parseEnvFromInput (input) {
   Object.assign(process.env, env)
 }
 
+export const niceCrawlerOptions = {
+  maxConcurrency: 1,
+  maxRequestsPerMinute: 60,
+  maxRequestRetries: 0,
+}
+
 export const isInspect =
   process.execArgv.join().includes(`--inspect`) ||
   // @ts-ignore
