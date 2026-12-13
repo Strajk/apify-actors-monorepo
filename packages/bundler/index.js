@@ -660,7 +660,7 @@ function tsTypeToJsonSchema ({ kind, example }, key) {
         editor: `checkbox`,
       }
     case `number`:
-      return `number`
+      return { type: `number`, editor: `number` }
     case `object`:
       if (key === `proxyConfiguration`) {
         return {
@@ -672,7 +672,7 @@ function tsTypeToJsonSchema ({ kind, example }, key) {
           prefill: { useApifyProxy: true, apifyProxyGroups: [`RESIDENTIAL`] },
         }
       }
-      return `object`
+      return { type: `object`, editor: `json` }
     case `array`:
       if (key === `urls`) {
         return {
