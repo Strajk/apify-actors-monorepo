@@ -6,6 +6,7 @@
   "main": "main.js",
   "scripts": {
     "generate": "node scripts/generate-input-schema.js",
+    "test": "node --test main.node-test.js",
     "vis": "apify vis",
     "push": "apify push"
   },

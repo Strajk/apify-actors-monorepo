@@ -32,6 +32,7 @@ jobs:
             packages/shared/package-lock.json
             packages/eslint-plugin-apify-actor/package-lock.json
             packages/eslint-config-apify-actor/package-lock.json
+            actors-classic/actor-input-ui-playground/package-lock.json
             actors-classic/demo-ultra-nightmare-mode/package-lock.json
             actors-classic/request-queue-demo/package-lock.json
       - name: Install dependencies
@@ -42,6 +43,7 @@ jobs:
           npm --prefix packages/bundler ci
           npm --prefix packages/eslint-plugin-apify-actor ci
           npm --prefix packages/eslint-config-apify-actor ci
+          npm --prefix actors-classic/actor-input-ui-playground ci
           npm --prefix actors-classic/demo-ultra-nightmare-mode ci
           npm --prefix actors-classic/request-queue-demo ci
       - name: Lint
@@ -62,6 +64,7 @@ jobs:
           npm --prefix actors test
           npm run test:review-fixes
           npm run test:lint-config
+          npm --prefix actors-classic/actor-input-ui-playground test
           npm --prefix actors-classic/demo-ultra-nightmare-mode test
           npm --prefix actors-classic/request-queue-demo test
 
