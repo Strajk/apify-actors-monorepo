@@ -477,6 +477,7 @@ class ActorVisitor extends Visitor {
         description: `If set, actor will store normalized data in Postgres database in PG_DATA_TABLE and PG_DATA_PRICE_TABLE tables`,
         type: `string`,
         editor: `textfield`,
+        isSecret: true,
       }
       inputSchemaProperties[`PG_DATA_TABLE`] = {
         title: `Postgres table name for product data`,

@@ -40,21 +40,26 @@ type Output = { title: string, tags: string[] | null };
   }
 })
 
-test(`generates secret string editors without changing which inputs are required`, () => {
+test(`marks declared secret strings and the injected database connection string as secret`, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-schema-`))
   try {
     const entry = path.join(dir, `actors`, `secrets.ts`)
     fs.mkdirSync(path.dirname(entry))
-    fs.writeFileSync(entry, `
+    fs.writeFileSync(entry, `/**
+ * @title: Secret inputs
+ * @actor.base: hlidac-shopu
+ * */
 type SecretString = string;
 type Input = { token: SecretString, alternateToken?: SecretString, label: string };
 `)
     execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--file=${entry}`], { stdio: `pipe` })
     const schema = JSON.parse(fs.readFileSync(path.join(dir, `actors-dist/secrets/INPUT_SCHEMA.json`)))
-    for (const field of [`token`, `alternateToken`]) {
+    for (const field of [`token`, `alternateToken`, `PG_CONNECTION_STRING_NORMALIZED`]) {
       expect(schema.properties[field]).toMatchObject({ type: `string`, editor: `textfield`, isSecret: true })
     }
-    expect(schema.properties.label).not.toHaveProperty(`isSecret`)
+    for (const field of [`label`, `PG_DATA_TABLE`, `PG_DATA_PRICE_TABLE`]) {
+      expect(schema.properties[field]).not.toHaveProperty(`isSecret`)
+    }
     expect(schema.required).toEqual([`token`, `label`])
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })

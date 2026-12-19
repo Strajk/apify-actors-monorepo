@@ -65,7 +65,8 @@
       "title": "Postgres connection string for normalized data",
       "description": "If set, actor will store normalized data in Postgres database in PG_DATA_TABLE and PG_DATA_PRICE_TABLE tables",
       "type": "string",
-      "editor": "textfield"
+      "editor": "textfield",
+      "isSecret": true
     },
     "PG_DATA_TABLE": {
       "title": "Postgres table name for product data",
