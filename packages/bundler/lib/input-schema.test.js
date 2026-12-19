@@ -102,6 +102,12 @@ test(`builds an actor without frontmatter and preserves code before later commen
     const dist = path.join(dir, `actors-dist`, `daily-deals`)
     const read = file => fs.readFileSync(path.join(dist, file), `utf8`)
     expect(JSON.parse(read(`package.json`)).name).toBe(`daily-deals`)
+    expect(JSON.parse(read(`.actor/actor.json`))).toEqual({
+      actorSpecification: 1,
+      name: `daily-deals`,
+      title: `daily-deals`,
+      version: `0.1.0`,
+    })
     expect(read(`README.md`).trim()).toBe(`# daily-deals`)
     expect(execFileSync(process.execPath, [path.join(dist, `main.js`)], { encoding: `utf8` }).trim()).toBe(`42`)
   } finally {

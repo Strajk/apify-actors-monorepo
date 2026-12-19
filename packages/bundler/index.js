@@ -345,49 +345,47 @@ class ActorVisitor extends Visitor {
       JSON.stringify(apifyJson, null, 2),
     )
 
-    // 💾 .actor/actor.json (Apify Actor manifest)
-    let actorJson = null // only populate when there's Output in collector
+    // Write the Actor manifest even if no dataset view is declared.
+    const actorJson = {
+      actorSpecification: 1,
+      name: collector.name,
+      title: collector.title,
+      description: collector.description,
+      version: collector.version + `.0`,
+    }
     if (collector.Output) {
-      actorJson = {
-        actorSpecification: 1,
-        name: collector.name,
-        title: collector.title,
-        description: collector.description,
-        version: collector.version + `.0`,
-        storages: {
-          dataset: {
-            actorSpecification: 1,
-            title: collector.title,
-            description: collector.description,
-            views: {
-              overview: {
-                title: `Overview`,
-                description: `Overview of the most important fields`,
-                transformation: {
-                  fields: Object.keys(collector.Output),
-                },
-                display: {
-                  component: `table`,
-                  // TODO: Refactor yo!
-                  columns: Object.entries(collector.Output).reduce((acc, [key, def]) => {
-                    if (key === `itemUrl`) {
-                      const idColumn = acc.find(x => x.field === `itemId`)
-                      if (idColumn) {
-                        idColumn.format = `link`
-                        idColumn.textField = `itemId`
-                        idColumn.field = `itemUrl`
-                        return acc
-                      }
+      actorJson.storages = {
+        dataset: {
+          actorSpecification: 1,
+          title: collector.title,
+          description: collector.description,
+          views: {
+            overview: {
+              title: `Overview`,
+              description: `Overview of the most important fields`,
+              transformation: {
+                fields: Object.keys(collector.Output),
+              },
+              display: {
+                component: `table`,
+                columns: Object.entries(collector.Output).reduce((acc, [key, def]) => {
+                  if (key === `itemUrl`) {
+                    const idColumn = acc.find(x => x.field === `itemId`)
+                    if (idColumn) {
+                      idColumn.format = `link`
+                      idColumn.textField = `itemId`
+                      idColumn.field = `itemUrl`
+                      return acc
                     }
+                  }
 
-                    acc.push({
-                      label: camelCaseToWords(key),
-                      field: key,
-                      ...tsTypeToOutputSchema(def.kind, key),
-                    })
-                    return acc
-                  }, []),
-                },
+                  acc.push({
+                    label: camelCaseToWords(key),
+                    field: key,
+                    ...tsTypeToOutputSchema(def.kind, key),
+                  })
+                  return acc
+                }, []),
               },
             },
           },
@@ -396,12 +394,10 @@ class ActorVisitor extends Visitor {
     }
     ensureDirSync(path.resolve(distDir, `.actor`))
 
-    if (actorJson) {
-      fs.writeFileSync(
-        path.resolve(distDir, `.actor`, `actor.json`),
-        JSON.stringify(actorJson, null, 2),
-      )
-    }
+    fs.writeFileSync(
+      path.resolve(distDir, `.actor`, `actor.json`),
+      JSON.stringify(actorJson, null, 2),
+    )
 
     // 💾 .actor/logo.png
     // if sibling file with png extension exists, use it
