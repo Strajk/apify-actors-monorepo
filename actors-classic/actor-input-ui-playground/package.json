@@ -9,7 +9,6 @@
     "vis": "apify vis",
     "push": "apify push"
   },
-  "author": "Pavel 'Strajk' Dolecek <strajk@me.com> (https://www.strajk.me)",
   "license": "ISC",
   "dependencies": {
     "apify": "^3.7.2"
