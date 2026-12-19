@@ -8,9 +8,10 @@
 import { Actor } from "apify"
 import { BasicCrawler, log } from "crawlee"
 import { initialRequests, processRequest, validateInput } from "./_utils/99spokes.js"
+import type { SecretString } from "./_utils/types.js"
 
 type Input = {
-  token: string,
+  token: SecretString,
   makers?: string[],
   mode?: `TEST` | `LIVE`,
   debug?: boolean,

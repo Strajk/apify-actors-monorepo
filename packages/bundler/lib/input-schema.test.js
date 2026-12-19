@@ -40,6 +40,27 @@ type Output = { title: string, tags: string[] | null };
   }
 })
 
+test(`generates secret string editors without changing which inputs are required`, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-schema-`))
+  try {
+    const entry = path.join(dir, `actors`, `secrets.ts`)
+    fs.mkdirSync(path.dirname(entry))
+    fs.writeFileSync(entry, `
+type SecretString = string;
+type Input = { token: SecretString, alternateToken?: SecretString, label: string };
+`)
+    execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--file=${entry}`], { stdio: `pipe` })
+    const schema = JSON.parse(fs.readFileSync(path.join(dir, `actors-dist/secrets/INPUT_SCHEMA.json`)))
+    for (const field of [`token`, `alternateToken`]) {
+      expect(schema.properties[field]).toMatchObject({ type: `string`, editor: `textfield`, isSecret: true })
+    }
+    expect(schema.properties.label).not.toHaveProperty(`isSecret`)
+    expect(schema.required).toEqual([`token`, `label`])
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test(`builds an actor without frontmatter and preserves code before later comments`, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-header-`))
   try {

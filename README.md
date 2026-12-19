@@ -20,7 +20,9 @@ or [Public release](PUBLIC_RELEASE.md) before publishing the repository.
 
 The bundler reads metadata from a leading JSDoc comment and uses the TypeScript
 `Input` and `Output` types to generate the input schema and dataset view.
-A sibling PNG is optional.
+A sibling PNG is optional. For credentials, import the `SecretString` type from
+[`actors/_utils/types.ts`](actors/_utils/types.ts) and use it in `Input` to mark
+the field as secret in Apify. This doesn't protect plaintext local input files.
 
 ```ts
 /**

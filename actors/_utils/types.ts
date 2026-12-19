@@ -22,3 +22,6 @@ export type HlidacShopuProductNew = {
 }
 
 export type MODE = `TEST` | `FULL`;
+
+/** Use in an actor's Input type to mark credentials as secret in its Apify schema. */
+export type SecretString = string

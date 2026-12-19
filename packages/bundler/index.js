@@ -153,7 +153,8 @@ class ActorVisitor extends Visitor {
             kindNative = `string`
           } else {
             const ref = typeAnnotation.typeName?.value
-            if (ref) kindNative = this._collector[ref]
+            if (name === `Input` && ref === `SecretString`) kindNative = ref
+            else if (ref) kindNative = this._collector[ref]
           }
         }
         acc[keyVal] = {
@@ -581,6 +582,8 @@ function tsTypeToJsonSchema ({ kind, example }, key) {
   }
 
   switch (kind) {
+    case `SecretString`:
+      return { type: `string`, editor: `textfield`, isSecret: true }
     case `string`:
       return {
         type: `string`,

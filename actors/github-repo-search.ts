@@ -15,10 +15,11 @@
 import { Actor } from "apify"
 import { BasicCrawler, log } from "crawlee"
 import { searchGithubRepos, validateInput } from "./_utils/github-search.js"
+import type { SecretString } from "./_utils/types.js"
 
 type Input = {
   queries: string[],
-  token?: string,
+  token?: SecretString,
   debug?: boolean,
 }
 

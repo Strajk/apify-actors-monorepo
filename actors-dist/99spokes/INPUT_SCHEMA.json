@@ -8,7 +8,8 @@
       "title": "Token",
       "description": "",
       "type": "string",
-      "editor": "textfield"
+      "editor": "textfield",
+      "isSecret": true
     },
     "makers": {
       "title": "Makers",
