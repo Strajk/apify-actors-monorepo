@@ -15,7 +15,8 @@ function toSafeName (name) {
   // replace multiple dashes with one
   transformed = transformed.replace(/-+/g, `-`)
 
-  return removeAccents(transformed)
+  // remove-accents 0.5 keeps ß because it is not an accented letter, but names must stay ASCII.
+  return removeAccents(transformed).replace(/ß/g, `ss`)
 }
 
 module.exports = {
