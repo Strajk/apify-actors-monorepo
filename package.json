@@ -3,8 +3,6 @@
     "bundler:build": "set -e; for file in ./actors/*.ts; do node packages/bundler/index.js --glob=\"$file\"; done",
     "bundler:sync-utils": "node scripts/sync-dist-utils.cjs",
     "check:public-release": "python3 scripts/check-public-release.py",
-    "purge-apify-storage": "rm -rf actors/apify_storage",
-    "purge-special-storage": "rm -rf actors/*.storage",
     "lint-packages": "eslint packages",
     "test": "jest packages",
     "test:review-fixes": "node --test scripts/review-regressions.node-test.cjs scripts/sync-dist-utils.node-test.cjs && jest --runInBand --runTestsByPath actors/alza.test.js actors/_utils/common.test.js",

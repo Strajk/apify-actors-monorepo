@@ -26,6 +26,8 @@ add an offline regression test, and review the generated files before staging.
 To debug a TypeScript entrypoint, open it in VS Code and select
 **Run current scraper (TS)**. Use Node.js 24: the launch config uses Node's
 TypeScript transform for constructs such as enums, without a separate loader.
+For a fresh local Crawlee run, point `CRAWLEE_STORAGE_DIR` at a new directory
+instead of deleting existing queues and datasets.
 
 After changing a shared utility, use `npm run bundler:sync-utils` to refresh
 tracked copies without rebuilding whole packages. Use
