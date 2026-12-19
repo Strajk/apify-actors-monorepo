@@ -49,3 +49,8 @@ void Actor.main(async () => {
 
 For a real crawler, see [Canyon](actors/canyon-com.ts) and its
 [shared crawler helper](actors/_utils/canyon.js).
+
+## License
+
+[MIT](LICENSE). Code copied from other projects keeps its original license; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
