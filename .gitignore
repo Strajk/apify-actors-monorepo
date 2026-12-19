@@ -7,6 +7,9 @@
 !.env.*.example
 
 # Generated files
+__pycache__/
+/products.jsonl
+/actors-classic/bikero-cz-py/products.jsonl
 apify_storage/
 /actors*/**/storage/
 /actors/*.storage/
