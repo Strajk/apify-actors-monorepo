@@ -1,4 +1,7 @@
 {
+  "name": "apify-actors-monorepo",
+  "version": "0.0.0",
+  "private": true,
   "scripts": {
     "bundler:build": "node packages/bundler/lib/build-all.cjs",
     "bundler:sync-utils": "node scripts/sync-dist-utils.cjs",
