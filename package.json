@@ -2,6 +2,7 @@
   "scripts": {
     "bundler:build": "node packages/bundler/lib/build-all.cjs",
     "bundler:sync-utils": "node scripts/sync-dist-utils.cjs",
+    "bundler:validate-schemas": "node packages/bundler/lib/validate-schemas.cjs",
     "check:public-release": "python3 scripts/check-public-release.py",
     "lint-packages": "eslint packages",
     "test": "jest packages",
