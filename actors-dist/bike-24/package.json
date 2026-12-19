@@ -12,8 +12,8 @@
     "playwright": "*",
     "pg": "^8.8.0",
     "pg-connection-string": "^2.5.0",
-    "dotenv": "*",
-    "find-config": "*",
+    "dotenv": "^16.0.3",
+    "find-config": "^1.0.0",
     "@elastic/elasticsearch": "^8.2.1",
     "filenamify": "^5.1.1"
   },
