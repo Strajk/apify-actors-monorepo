@@ -159,7 +159,7 @@ test(`actor generates a runnable distribution with its component parser`, async 
   const dir = realpathSync(mkdtempSync(join(tmpdir(), `canyon-build-test-`)))
   try {
     for (const folder of [`actors/_utils`, `packages/bundler/lib`]) mkdirSync(join(dir, folder), { recursive: true })
-    for (const file of [`actors/canyon-com.ts`, `actors/_utils/canyon.js`, `packages/bundler/index.js`, `packages/bundler/lib/deps.js`, `tsconfig.json`]) cpSync(resolve(root, file), join(dir, file))
+    for (const file of [`actors/canyon-com.ts`, `actors/_utils/canyon.js`, `actors/package.json`, `packages/bundler/index.js`, `packages/bundler/lib/deps.js`, `tsconfig.json`]) cpSync(resolve(root, file), join(dir, file))
     for (const folder of [`actors`, `packages/bundler`]) symlinkSync(resolve(root, folder, `node_modules`), join(dir, folder, `node_modules`), `dir`)
     execFileSync(process.execPath, [join(dir, `packages/bundler/index.js`), `--glob=${join(dir, `actors/canyon-com.ts`)}`], { cwd: dir })
     const dist = join(dir, `actors-dist/canyon-com`)

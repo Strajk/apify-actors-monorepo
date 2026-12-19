@@ -63,6 +63,11 @@ test(`bulk build treats actor paths with spaces and glob characters literally`, 
 test.each([
   [`invalid TypeScript`, { 'actors/example.ts': `const = ;` }, `Syntax Error`],
   [`an unresolved dependency`, { 'actors/example.ts': `import './missing.js'` }, `Cannot resolve local import`],
+  [`an undeclared package`, { 'actors/example.ts': `import 'example-dep'` }, `Declare a version for example-dep`],
+  [`a wildcard version`, {
+    'actors/example.ts': `import 'example-dep'`,
+    'actors/package.json': JSON.stringify({ dependencies: { 'example-dep': `*` } }),
+  }, `Declare a version for example-dep`],
   [`an invalid manifest`, { 'actors/package.json': `{` }, `SyntaxError`],
 ])(`bulk build preserves the previous distribution with %s`, (_name, invalidFiles, error) => {
   const previous = `console.log("previous build")\n`

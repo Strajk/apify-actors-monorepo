@@ -262,13 +262,13 @@ class ActorVisitor extends Visitor {
     collector.dockerfile ||= template.dockerfile
     collector.defaultRunOptions ||= template.defaultRunOptions
     collector.crawlerName ||= template.crawlerName
-    const packageJsonDependencies = collector.npmDeps.reduce((acc, cur) => {
-      acc[cur] = actorDependencies[cur] ?? `*`
-      return acc
-    }, {})
-    // No production consumers: generate one modern runtime, without SDK aliases.
-    packageJsonDependencies[`apify`] = `^3.7.2`
-    if (packageJsonDependencies[`crawlee`]) packageJsonDependencies[`crawlee`] = `^3.18.2`
+    const packageJsonDependencies = Object.fromEntries(collector.npmDeps.map(dependency => {
+      const version = actorDependencies[dependency]
+      if (typeof version !== `string` || [``, `*`, `latest`].includes(version.trim())) {
+        throw new Error(`[Bundler] Declare a version for ${dependency} in ${actorManifestPath} (not * or latest)`)
+      }
+      return [dependency, version]
+    }))
 
     const packageJson = {
       name: collector.name,

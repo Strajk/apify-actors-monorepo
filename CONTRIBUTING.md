@@ -24,6 +24,8 @@ The tests use saved HTML and local fixtures rather than crawling Canyon.
 The build writes to `actors-dist/canyon-com/` and refreshes the local collector
 file. To add an actor, follow the [source format](README.md#actor-sources),
 add an offline regression test, and review the generated files before staging.
+Declare runtime packages in `actors/package.json` with versions or version ranges;
+the bundler rejects missing declarations, `*`, and `latest`.
 To rebuild all actors, run `npm run bundler:build`. It reads the actor list from
 the Git index and builds their working-tree contents, so untracked drafts are
 only built when requested explicitly with the single-actor command above.

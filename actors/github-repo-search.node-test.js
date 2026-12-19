@@ -161,7 +161,7 @@ test(`generated actor builds and runs offline; authentication failures stop the 
   const dir = realpathSync(mkdtempSync(join(tmpdir(), `github-search-test-`)))
   try {
     for (const folder of [`actors/_utils`, `packages/bundler/lib`]) mkdirSync(join(dir, folder), { recursive: true })
-    for (const file of [`actors/github-repo-search.ts`, `actors/_utils/github-search.js`, `packages/bundler/index.js`, `packages/bundler/lib/deps.js`, `tsconfig.json`]) {
+    for (const file of [`actors/github-repo-search.ts`, `actors/_utils/github-search.js`, `actors/package.json`, `packages/bundler/index.js`, `packages/bundler/lib/deps.js`, `tsconfig.json`]) {
       cpSync(resolve(root, file), join(dir, file))
     }
     for (const folder of [`actors`, `packages/bundler`]) symlinkSync(resolve(root, folder, `node_modules`), join(dir, folder, `node_modules`), `dir`)
