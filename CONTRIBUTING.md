@@ -49,8 +49,8 @@ npm run test:review-fixes
 For package tests and ESLint, also install the local packages:
 
 ```sh
-npm --prefix packages/eslint-plugin-apify-actor install
-npm --prefix packages/eslint-config-apify-actor install
+npm --prefix packages/eslint-plugin-apify-actor ci
+npm --prefix packages/eslint-config-apify-actor ci
 npm test -- --runInBand
 npm run test:lint-config
 npm run lint
