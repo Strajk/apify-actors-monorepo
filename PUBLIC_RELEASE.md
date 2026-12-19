@@ -12,3 +12,11 @@
    a new commit does not remove its earlier versions.
 5. Publish only the intended branch. Do not mirror the repository or share its
    `.git` directory; local checkpoint refs are outside the check.
+
+The preflight's offline regression suite uses temporary Git repositories and a
+synthetic license. It does not publish this repository or select release terms.
+Run it with Python 3.11 or newer:
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_check_public_release.py' -v
+```
