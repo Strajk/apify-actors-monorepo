@@ -34,10 +34,18 @@ jobs:
           npm --prefix packages/bundler install
           npm --prefix packages/eslint-plugin-apify-actor install
           npm --prefix packages/eslint-config-apify-actor install
-      - name: Lint and verify generated utilities
+      - name: Lint
+        run: npm run lint -- --max-warnings=0
+      - name: Verify generated distributions
         run: |
-          npm run lint -- --max-warnings=0
           npm run bundler:sync-utils -- --check
+          npm run bundler:build
+          changes="$(git status --porcelain --untracked-files=all -- actors-dist)"
+          if [ -n "$changes" ]; then
+            echo "Generated actor packages do not match the checkout:"
+            printf '%s\n' "$changes"
+            exit 1
+          fi
       - name: Run offline tests
         run: |
           npm test -- --runInBand
