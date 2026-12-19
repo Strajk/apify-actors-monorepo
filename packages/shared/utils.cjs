@@ -1,7 +1,7 @@
 const removeAccents = require(`remove-accents`)
 
 function toSafeName (name) {
-  if (!name) return ''
+  if (!name) return ``
   // Double check that it is safe for both apify and npm
   let transformed = name
     .replace(/\s/g, `-`)

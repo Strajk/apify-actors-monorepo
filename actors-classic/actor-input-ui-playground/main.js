@@ -1,4 +1,4 @@
-const { Actor } = require('apify');
+const { Actor } = require(`apify`);
 
 Actor.main(async () => {
   const input = await Actor.getInput();
