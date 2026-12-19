@@ -1,0 +1,45 @@
+name: Node checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NPM_CONFIG_IGNORE_SCRIPTS: "true"
+      NPM_CONFIG_AUDIT: "false"
+      NPM_CONFIG_FUND: "false"
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: actors/package-lock.json
+      - name: Install dependencies
+        run: |
+          npm install
+          npm --prefix actors ci
+          npm --prefix packages/shared install
+          npm --prefix packages/bundler install
+          npm --prefix packages/eslint-plugin-apify-actor install
+          npm --prefix packages/eslint-config-apify-actor install
+      - name: Lint and verify generated utilities
+        run: |
+          npm run lint -- --max-warnings=0
+          npm run bundler:sync-utils -- --check
+      - name: Run offline tests
+        run: |
+          npm test -- --runInBand
+          npm --prefix actors test
+          npm run test:review-fixes
+          npm run test:lint-config
