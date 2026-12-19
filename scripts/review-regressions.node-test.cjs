@@ -7,15 +7,17 @@ const { execFileSync } = require('node:child_process')
 const root = path.resolve(__dirname, '..')
 const swc = require(require.resolve('@swc/core', { paths: [path.join(root, 'packages/bundler')] }))
 const deps = require('../packages/bundler/lib/deps')
-function loadCommon () {
+function loadCommon (queryWrite = sql => ({ rowCount: sql.includes('DO UPDATE') ? 1 : 0 })) {
   const queries = []
   const logs = []
+  const warnings = []
+  const errors = []
   class Client {
     async connect () {}
     async query (sql) {
       queries.push(sql)
       if (sql.includes('information_schema')) return { rows: [{ table_name: 'products' }, { table_name: 'prices' }] }
-      return { rowCount: sql.includes('DO UPDATE') ? 1 : 0 }
+      return queryWrite(sql)
     }
   }
   const mocks = {
@@ -28,8 +30,13 @@ function loadCommon () {
   const process = { env: { PG_CONNECTION_STRING_NORMALIZED: 'mock', PG_DATA_TABLE: 'products', PG_DATA_PRICE_TABLE: 'prices', APIFY_DONT_STORE_IN_DATASET: 'true' }, execArgv: [] }
   const source = fs.readFileSync(path.join(root, 'actors/_utils/common.js'), 'utf8')
   const code = swc.transformSync(source, { module: { type: 'commonjs' } }).code
-  vm.runInNewContext(code, { module, exports: module.exports, require: id => id in mocks ? mocks[id] : require(id), process, console: { log (...args) { logs.push(args) }, warn () {}, error () {} } })
-  return { api: module.exports, queries, logs }
+  vm.runInNewContext(code, {
+    module, exports: module.exports, require: id => id in mocks ? mocks[id] : require(id), process,
+    console: {
+      log: (...args) => logs.push(args), warn: (...args) => warnings.push(args), error: (...args) => errors.push(args),
+    },
+  })
+  return { api: module.exports, queries, logs, warnings, errors }
 }
 test('input environment configuration never logs credential values', () => {
   const { api, logs } = loadCommon()
@@ -78,6 +85,32 @@ test('save without request deduplicates product batches', async () => {
     assert.deepEqual(sql.match(/'test', '\d+'/g), ["'test', '123'", "'test', '456'"])
   }
 })
+
+test('normalized writes recognize PostgreSQL unique violations by code and continue to prices', async () => {
+  const { api, warnings, queries } = loadCommon(sql => {
+    if (sql.includes('"products"')) throw Object.assign(new Error('driver message'), { code: '23505' })
+    return { rowCount: 0 }
+  })
+  await api.init({ actorNameOverride: 'test' }, {})
+  await api.save(product)
+  assert.deepEqual(warnings, [['[save] PostgreSQL unique constraint violation (data)']])
+  assert.match(queries.at(-1), /INSERT INTO public\."prices"/)
+})
+
+for (const [kind, table] of [['data', 'products'], ['price', 'prices']]) {
+  test(`normalized ${kind} write failures are logged without SQL or driver details`, async () => {
+    const failure = new Error('private driver detail')
+    const { api, errors, queries } = loadCommon(sql => {
+      if (sql.includes(`"${table}"`)) throw failure
+      return { rowCount: 1 }
+    })
+    await api.init({ actorNameOverride: 'test' }, {})
+    await assert.rejects(api.save({ ...product, name: 'private SQL value' }), err => err === failure)
+    assert.deepEqual(errors, [[`[save] PostgreSQL write failed (${kind})`]])
+    assert.match(queries.at(-1), new RegExp(`INSERT INTO public\\."${table}"`))
+  })
+}
+
 for (const sourcePath of ['actors/bike-24.ts', 'actors-dist/bike-24/main.js']) {
   test(`${sourcePath} bootstrap forwards proxy session and credentials`, async () => {
     const source = fs.readFileSync(path.join(root, sourcePath), 'utf8') + '\nexports.testUnblock = unblock;'

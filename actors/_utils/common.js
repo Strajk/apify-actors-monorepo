@@ -280,7 +280,7 @@ export async function save (objs) {
       inStock: obj.inStock,
     }))
 
-    const queryString = `
+    const dataQuery = `
         INSERT INTO public."${process.env.PG_DATA_TABLE}" AS product (${getColumns(objsPgData)})
         VALUES (${getValues(objsPgData)})
         ON CONFLICT (shop, pid) DO UPDATE SET
@@ -289,25 +289,26 @@ export async function save (objs) {
           img = EXCLUDED.img,
           other = COALESCE(EXCLUDED.other, product.other)
     `
-    try {
-      const { rowCount } = await pgClientNormalized.query(queryString)
-      console.log(`[save] saved to database (data): ${JSON.stringify(rowCount)}`)
-    } catch (err) {
-      if (err.message.includes(`violates unique constraint`)) console.warn(`PostgresSQL: violates unique constraint`)
-      else throw err
-    }
 
-    const queryStringPrice = `
+    const priceQuery = `
         INSERT INTO public."${process.env.PG_DATA_PRICE_TABLE}" (${getColumns(objsPgDataPrice)})
         VALUES (${getValues(objsPgDataPrice)})
         ON CONFLICT DO NOTHING
     `
-    try {
-      const { rowCount } = await pgClientNormalized.query(queryStringPrice)
-      console.log(`[save] saved to database (price): ${JSON.stringify(rowCount)}`)
-    } catch (err) {
-      if (err.message.includes(`violates unique constraint`)) console.warn(`PostgresSQL: violates unique constraint`)
-      else throw err
+    // Product upserts and price inserts count different events; report them separately.
+    for (const [kind, query] of [[`data`, dataQuery], [`price`, priceQuery]]) {
+      try {
+        const { rowCount } = await pgClientNormalized.query(query)
+        console.log(`[save] saved to database (${kind}): ${JSON.stringify(rowCount)}`)
+      } catch (err) {
+        if (err?.code === `23505`) {
+          console.warn(`[save] PostgreSQL unique constraint violation (${kind})`)
+          continue
+        }
+        // SQL and driver messages can include values from the failed write.
+        console.error(`[save] PostgreSQL write failed (${kind})`)
+        throw err
+      }
     }
   }
 

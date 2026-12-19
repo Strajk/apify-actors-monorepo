@@ -187,7 +187,7 @@ export function toNumberOrNull (str) {
   return num
 }
 
-export async function save (objs, request) {
+export async function save (objs) {
   if (!Array.isArray(objs)) objs = [objs]
   if (objs.length === 0) return console.log(`No data to save.`)
 
@@ -280,8 +280,7 @@ export async function save (objs, request) {
       inStock: obj.inStock,
     }))
 
-    // TODO: "ON CONFLICT" part causes more problems, it returns all rows as modified, screwing up the stats
-    const queryString = `
+    const dataQuery = `
         INSERT INTO public."${process.env.PG_DATA_TABLE}" AS product (${getColumns(objsPgData)})
         VALUES (${getValues(objsPgData)})
         ON CONFLICT (shop, pid) DO UPDATE SET
@@ -291,41 +290,25 @@ export async function save (objs, request) {
           other = COALESCE(EXCLUDED.other, product.other)
     `
 
-    let rowCountData, rowCountPrice
-    try {
-      const { rowCount } = await pgClientNormalized.query(queryString)
-      rowCountData = rowCount
-      console.log(`[save] saved to database (data): ${JSON.stringify(rowCount)}`)
-    } catch (err) {
-      if (err.message.includes(`violates unique constraint`)) console.warn(`PostgresSQL: violates unique constraint`)
-      else {
-        console.error(`[save] error saving to database: ${err.message}`, { queryString })
-        throw err
-      }
-    }
-
-    const queryStringPrice = `
+    const priceQuery = `
         INSERT INTO public."${process.env.PG_DATA_PRICE_TABLE}" (${getColumns(objsPgDataPrice)})
         VALUES (${getValues(objsPgDataPrice)})
         ON CONFLICT DO NOTHING
     `
-    try {
-      const { rowCount } = await pgClientNormalized.query(queryStringPrice)
-      rowCountPrice = rowCount
-      console.log(`[save] saved to database (price): ${JSON.stringify(rowCount)}`)
-    } catch (err) {
-      if (err.message.includes(`violates unique constraint`)) console.warn(`PostgresSQL: violates unique constraint`)
-      else {
-        console.error(`[save] error saving to database: ${err.message}`, { queryString })
+    // Product upserts and price inserts count different events; report them separately.
+    for (const [kind, query] of [[`data`, dataQuery], [`price`, priceQuery]]) {
+      try {
+        const { rowCount } = await pgClientNormalized.query(query)
+        console.log(`[save] saved to database (${kind}): ${JSON.stringify(rowCount)}`)
+      } catch (err) {
+        if (err?.code === `23505`) {
+          console.warn(`[save] PostgreSQL unique constraint violation (${kind})`)
+          continue
+        }
+        // SQL and driver messages can include values from the failed write.
+        console.error(`[save] PostgreSQL write failed (${kind})`)
         throw err
       }
-    }
-
-    if (rowCountData > rowCountPrice) {
-      console.log(`(SUSPICIOUS) rowCountData > rowCountPrice (${rowCountData} > ${rowCountPrice})`, {
-        url: request?.url,
-      })
-      debugger
     }
   }
 
