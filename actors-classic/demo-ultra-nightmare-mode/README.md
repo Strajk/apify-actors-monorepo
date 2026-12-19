@@ -8,6 +8,7 @@ Install and start from the repository root:
 
 ```sh
 npm --prefix actors-classic/demo-ultra-nightmare-mode install
+npm --prefix actors-classic/demo-ultra-nightmare-mode test
 npm --prefix actors-classic/demo-ultra-nightmare-mode start
 ```
 

@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node main.js"
+    "start": "node main.js",
+    "test": "node --test main.node-test.js"
   },
   "dependencies": {
     "apify": "^3.7.2",
