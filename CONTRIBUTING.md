@@ -3,7 +3,7 @@
 Use Node.js 24 and run these commands from the repository root:
 
 ```sh
-npm install
+npm ci
 npm --prefix actors ci
 npm --prefix packages/shared install
 npm --prefix packages/bundler install
