@@ -14,20 +14,12 @@
   },
   "type": "module",
   "dependencies": {
-    "@keyv/mongo": "^2.1.6",
-    "@thi.ng/atom": "^5.1.6",
-    "apify-client": "^2.6.0",
     "dotenv": "^16.0.3",
     "find-config": "^1.0.0",
-    "got-scraping": "^3.2.10",
-    "gqlmin": "^0.1.1",
-    "keyv": "^4.3.2",
     "lodash": "^4.17.21",
     "pg": "^8.8.0",
     "pg-connection-string": "^2.5.0",
-    "playwright": "^1.22.1",
-    "safe-eval": "^0.4.1",
-    "videoshow": "^0.1.12"
+    "playwright": "^1.22.1"
   },
   "devDependencies": {
     "@babel/core": "^7.18.0",
