@@ -15,7 +15,7 @@
     "dotenv": "^18.0.10",
     "find-config": "^1.0.0",
     "@elastic/elasticsearch": "^8.2.1",
-    "filenamify": "^5.1.1"
+    "filenamify": "^7.0.3"
   },
   "apify": {
     "title": "Bike24 (bike24.de) scraper",

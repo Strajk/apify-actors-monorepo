@@ -7,7 +7,7 @@
     "cheerio": "^1.2.0",
     "crawlee": "^3.18.2",
     "dotenv": "^18.0.10",
-    "filenamify": "^5.1.1",
+    "filenamify": "^7.0.3",
     "find-config": "^1.0.0",
     "pg": "^8.8.0",
     "pg-connection-string": "^2.5.0",
