@@ -16,7 +16,9 @@
     "chore:ncu": "ncu && for dir in packages/*; do (cd $dir && ncu); done",
     "chore:package-json": "sort-package-json \"package.json\" \"packages/*/package.json\"",
     "chore:readme-toc": "markdown-toc -i --maxdepth 2 README.md",
-    "create-rule": "node ./scripts/create-rule.js"
+    "create-rule": "node ./scripts/create-rule.js",
+    "lint": "eslint .",
+    "test:lint-config": "node --test scripts/eslint-config.node-test.mjs"
   },
   "type": "module",
   "dependencies": {
@@ -37,19 +39,10 @@
   },
   "devDependencies": {
     "@babel/core": "^7.18.0",
-    "@babel/eslint-parser": "^7.17.0",
     "@babel/preset-env": "^7.18.0",
     "@types/cheerio": "^0.22.31",
-    "@typescript-eslint/eslint-plugin": "^5.25.0",
-    "@typescript-eslint/parser": "^5.25.0",
     "chokidar-cli": "^3.0.0",
-    "eslint": "8.22.0",
-    "eslint-config-standard": "~14.1.0",
-    "eslint-config-strajk": "^0.0.6",
-    "eslint-plugin-import": "~2.26.0",
-    "eslint-plugin-node": "~11.1.0",
-    "eslint-plugin-promise": "~4.2.1",
-    "eslint-plugin-standard": "~4.0.0",
+    "eslint": "^10.14.0",
     "events": "^3.3.0",
     "jest": "29.3.1",
     "lerna": "^5.3.0",
@@ -58,7 +51,11 @@
     "sort-package-json": "^1.48.0",
     "ts-node": "^10.7.0",
     "typescript": "^4.6.4",
-    "wait-for-expect": "^3.0.2"
+    "wait-for-expect": "^3.0.2",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "globals": "^17.14.0",
+    "typescript-eslint": "^8.72.2"
   },
   "jest": {
     "testEnvironment": "node",
@@ -66,5 +63,8 @@
       "<rootDir>/actors/*.test.js",
       "<rootDir>/packages/**/*.test.js"
     ]
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
   }
 }

@@ -1,0 +1,14 @@
+// TODO: Double check everything
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "allowUnusedLabels": false,
+    "noUnusedLocals": false,
+    // too harsh, but consider for "strict" mode
+    "lib": [
+      "dom",
+      "ES2020"
+    ]
+  }
+}

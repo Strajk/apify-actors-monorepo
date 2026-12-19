@@ -51,3 +51,16 @@ See [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) before sharing the repository.
 - Do your best, take inspiration from existing scrapers
 - Submit PR
 - When running on the platform, it will automatically save the results to database instead of the file system. No need to worry about that :)
+
+## Linting
+
+Use Node.js 20.19+, 22.13+, or 24+ and run `npm install`, then `npm run lint`.
+ESLint 10 uses `eslint.config.js`; `.eslintrc.cjs` is no longer used. The flat config
+keeps the project's backtick preference and educational unused-parameter exceptions,
+with separate TypeScript, CommonJS, and test settings. Generated actor distributions
+and runtime storage are excluded.
+
+The local rule plugin and shareable actor preset also target ESLint 10. Install their
+dependencies with `npm install --prefix packages/eslint-plugin-apify-actor` and
+`npm install --prefix packages/eslint-config-apify-actor`. The shareable preset exports
+a flat-config array; its TypeScript promise rules require a project tsconfig.

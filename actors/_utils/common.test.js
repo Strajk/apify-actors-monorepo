@@ -1,4 +1,3 @@
-/* eslint-env jest */
 import * as common from "./common.js"
 
 test(`parsePrice`, () => {
