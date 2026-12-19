@@ -25,6 +25,8 @@ A sibling PNG is optional. For credentials, import the `SecretString` type from
 the field as secret in Apify. This doesn't protect plaintext local input files.
 An inline union of string literals in `Input` becomes a dropdown without a
 generated default.
+If the crawler is created in a helper, set `@dockerfileTemplate: Playwright`
+or `@dockerfileTemplate: Puppeteer` in the entrypoint when a browser image is needed.
 
 ```ts
 /**

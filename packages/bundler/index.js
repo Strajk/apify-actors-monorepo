@@ -77,11 +77,7 @@ class ActorVisitor extends Visitor {
     if (!frontmatter.buildTag) frontmatter.buildTag = `latest` // double check what exactly is a logic behind this
     if (!frontmatter.env) frontmatter.env = null // double check parsing env if present
 
-    // We don't have enough information to determine the template yet,
-    // let's determine it by detecting the Crawlee constructor and possible override it then
-    // On a second though, that:
-    // ExpressionStatement > NewExpression > PropertyAccessExpression > Identifier with expression = Apify & name.endsWith Crawler might be overkill
-    // let's just regex the whole file content for now
+    // Actors that construct their crawler in a helper can select a template explicitly.
     const det = determineActorMetas(this._rawFile, frontmatter.dockerfileTemplate)
     if (!frontmatter.dockerfile) frontmatter.dockerfile = det.dockerfile // double check parsing template if present
     if (!frontmatter.defaultRunOptions) frontmatter.defaultRunOptions = det.defaultRunOptions // double check parsing template if present
@@ -699,8 +695,8 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
     memoryMbytes: 1024,
   }
 
-  const match = rawContent.match(/new (\w+)Crawler\(/)
-  if (!match) {
+  const crawlerName = dockerfileTemplate ?? rawContent.match(/new (\w+)Crawler\(/)?.[1]
+  if (!crawlerName) {
     console.warn(`Could not determine crawler type`)
     return {
       template: `getting_started_node`, // -> low memory
@@ -718,8 +714,6 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
     }
   }
 
-  // override
-  const crawlerName = dockerfileTemplate ?? match[1] // Basic, Cheerio, Puppeteer, Playwright
   switch (crawlerName) {
     case `Basic`:
     default:

@@ -92,6 +92,26 @@ type Input = { token: SecretString, alternateToken?: SecretString, label: string
   }
 })
 
+test(`honors a Docker template override without an inline crawler constructor`, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-template-`))
+  try {
+    const entry = path.join(dir, `actors`, `browser.ts`)
+    fs.mkdirSync(path.dirname(entry))
+    fs.writeFileSync(entry, `/**
+ * @title: Browser actor
+ * @dockerfileTemplate: Playwright
+ * */
+console.log('The browser is created outside this entrypoint')
+`)
+    execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--file=${entry}`], { stdio: `pipe` })
+    const dist = path.join(dir, `actors-dist`, `browser`)
+    expect(fs.readFileSync(path.join(dist, `Dockerfile`), `utf8`)).toMatch(/^FROM apify\/actor-node-playwright-firefox:24/m)
+    expect(JSON.parse(fs.readFileSync(path.join(dist, `apify.json`))).defaultRunOptions.memoryMbytes).toBe(4096)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test(`builds an actor without frontmatter and preserves code before later comments`, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-header-`))
   try {
