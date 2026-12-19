@@ -235,6 +235,7 @@ class ActorVisitor extends Visitor {
 // ===
 ;(async () => { // TODO: Top-level await
   const filePaths = fastGlob.sync(glob, { cwd: process.cwd() }) // TODO: What is default cwd?
+  if (!filePaths.length) throw new Error(`[Bundler] No actor sources matched: ${glob}`)
   for (const filePath of filePaths) {
     const filePathNoExtension = filePath.replace(/\.\w+$/, ``)
     const fileBasenameNoExtension = path.basename(filePath).replace(/\.\w+$/, ``)
@@ -244,7 +245,6 @@ class ActorVisitor extends Visitor {
       path.dirname(filePath) + `-dist`, // `../actors-dist`
       fileBasenameNoExtension, // `foo.{js|mjs|ts}` -> `foo`
     )
-    ensureDirSync(distDir, { purgeContent: true })
 
     // variable to store all the collected information
     const collector = { title: fileBasenameNoExtension }
@@ -325,11 +325,6 @@ class ActorVisitor extends Visitor {
         categories: collector[`apify.categories`]?.split(`,`)?.map(x => x.trim()) ?? null,
       },
     }
-    fs.writeFileSync(
-      path.join(distDir, `package.json`),
-      JSON.stringify(packageJson, null, 2),
-    )
-
     // 💾 Dockerfile
     const dockerfile = collector.dockerfile
     if (!dockerfile) throw new Error(`[Bundler] Dockerfile template not found`)
@@ -339,6 +334,21 @@ class ActorVisitor extends Visitor {
       dockerfileLines.splice(lineWithFrom + 1, 0, collector.dockerfileAfterFrom)
       // TODO: Improve as needed
     }
+    const mainWithoutFrontmatter = srcRaw.replace(actorHeader, ``).trim()
+    // SWC already powers schema extraction; use it for compilation too.
+    const { code: dist } = swc.transformSync(mainWithoutFrontmatter, {
+      filename: filePath,
+      jsc: { parser: { syntax: `typescript` }, target: `es2022` },
+      module: { type: `es6` },
+    })
+
+    // Keep the previous build until dependency resolution and compilation succeed.
+    ensureDirSync(distDir, { purgeContent: true })
+    fs.writeFileSync(
+      path.join(distDir, `package.json`),
+      JSON.stringify(packageJson, null, 2),
+    )
+
     fs.writeFileSync(
       path.join(distDir, `Dockerfile`),
       dockerfileLines.join(`\n`),
@@ -546,29 +556,6 @@ class ActorVisitor extends Visitor {
     })
 
     // 💾 main.js
-    // CONSIDERING
-    // A: Bundling:
-    // But actually not sure if this the best way, I may like to leave the code in it's original form
-    // Bundling (swcpack) - https://swc.rs/docs/usage/bundling
-    // 🚧 This feature is still under construction.
-    // This feature is currently named spack, but will be renamed to swcpack in v2
-
-    // const bundle = await swc.bundle({
-    //   name: 'main',
-    //   entry: {
-    //     simple: filePath
-    //   },
-    // });
-
-    // B: Extracting dependencies to package.json, copy utils, minimally compile TS
-    const mainWithoutFrontmatter = srcRaw.replace(actorHeader, ``).trim()
-    // SWC already powers schema extraction; use it for compilation too.
-    const { code: dist } = swc.transformSync(mainWithoutFrontmatter, {
-      filename: filePath,
-      jsc: { parser: { syntax: `typescript` }, target: `es2022` },
-      module: { type: `es6` },
-    })
-
     fs.writeFileSync(
       path.resolve(distDir, `main.js`),
       dist,
