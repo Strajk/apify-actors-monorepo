@@ -7,7 +7,7 @@ repository root:
 ```sh
 npm ci
 npm --prefix actors ci
-npm --prefix packages/shared install
+npm --prefix packages/shared ci
 npm --prefix packages/bundler ci
 ```
 
