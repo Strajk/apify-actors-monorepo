@@ -1,15 +1,9 @@
 {
   "dependencies": {
-    "@swc-node/core": "^1.9.1",
     "@swc/core": "^1.3.4",
-    "core-js": "^3.22.4",
     "fast-glob": "^3.2.11",
     "lodash": "^4.17.21",
     "minimist": "^1.2.6",
-    "regenerator-runtime": "^0.13.9",
     "@apify-actors-monorepo/shared": "file:../shared"
-  },
-  "devDependencies": {
-    "jest": "^28.1.0"
   }
 }

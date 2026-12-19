@@ -1,7 +1,6 @@
 {
   "type": "module",
   "dependencies": {
-    "@apify/log": "^2.1.4",
     "@elastic/elasticsearch": "^8.2.1",
     "@extractus/article-extractor": "^9.0.1",
     "apify": "^3.7.2",
@@ -10,14 +9,9 @@
     "dotenv": "^16.0.3",
     "filenamify": "^5.1.1",
     "find-config": "^1.0.0",
-    "got-scraping": "^3.2.13",
     "pg": "^8.8.0",
     "pg-connection-string": "^2.5.0",
-    "pg-promise": "^10.12.0",
     "playwright": "1.66.1"
-  },
-  "devDependencies": {
-    "global-agent": "^3.0.0"
   },
   "scripts": {
     "test": "node --test \"*.node-test.js\" \"_utils/*.node-test.js\"",
