@@ -22,9 +22,6 @@ Build an actor with `node packages/bundler/index.js --glob=actors/canyon-com.ts`
 After changing shared utilities, run `npm run bundler:sync-utils` to regenerate
 utility copies in retained distributions. Do not hand-edit generated code.
 
-Actor lint configuration uses the versioned root configuration. Experimental
-local ESLint packages are not required for a public checkout.
-
 See [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) before sharing the repository.
 
 #### Verify that the dev stack works on an existing scraper (Canyon):

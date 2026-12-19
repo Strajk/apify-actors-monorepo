@@ -2,6 +2,7 @@
   "scripts": {
     "bundler:build": "for file in ./actors/*.ts; do node packages/bundler/index.js --glob=$file; done",
     "bundler:sync-utils": "node scripts/sync-dist-utils.cjs",
+    "check:public-release": "python3 scripts/check-public-release.py",
     "bundler:watch": "chokidar './actors/*.ts' -c \"cd packages/bundler && node index.js --glob=../../{path}\"",
     "push-all-dist-dirs-in-actors": "for FIXME",
     "purge-apify-storage": "rm -rf actors/apify_storage",
