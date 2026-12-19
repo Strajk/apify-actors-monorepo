@@ -1,63 +1,51 @@
-## Contributing new shop scraper
+# Contributing
 
-Beware: Not super polished, just writing down how it is.
-
-## Development setup
-
-Use Node.js 24 and Python 3.11 (with `uv` for the offline Python tests).
-Run these commands from the repository root; the bundler has its own dependencies.
+Use Node.js 24 and run these commands from the repository root:
 
 ```sh
-npm install --legacy-peer-deps
-npm --prefix actors install --legacy-peer-deps
-npm --prefix packages/bundler install --legacy-peer-deps
-npm --prefix actors run test:runtime
-npm run test:review-fixes
-npm --prefix actors run test:canyon
-uv run --python 3.11 --with 'scrapy>=2.19,<3' --with 'price-parser>=0.3.4,<0.4' \
-  python -m unittest discover -s actors-classic/bikero-cz-py -p 'test_*.py' -v
+npm install
+npm --prefix actors ci
+npm --prefix packages/bundler install
 ```
 
-Build an actor with `node packages/bundler/index.js --glob=actors/canyon-com.ts`.
-After changing shared utilities, run `npm run bundler:sync-utils` to regenerate
-utility copies in retained distributions. Do not hand-edit generated code.
+## Build and test an actor
 
-See [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) before sharing the repository.
+Run the Canyon regression tests and build its standalone package:
 
-#### Verify that the dev stack works on an existing scraper (Canyon):
+```sh
+npm --prefix actors run test:canyon
+node packages/bundler/index.js --glob=actors/canyon-com.ts
+```
 
-- `npm i --legacy-peer-deps`
-- `cd actors && npm i --legacy-peer-deps`
-- open the `actors/canyon-com.ts` file in VSCode (important because predefined launch config uses `${relativeFile}`)
-- Run > Start Debugging (or `F5`)
-- Terminal should open, scraper should start running, logs should start appearing, you should see sth like:
-  - `Starting the crawl`
-  - ...
-  - `handleCategory https://www.bike-discount.de/en/adidas`
-  - ...
-  - `Crawl finished`
-  - `Terminal status message: Finished! Total 917 requests: 917 succeeded, 0 failed.` (numbers may vary)
-- Inspect the actor's dataset in its configured local storage directory
-- Pick few random files and check that the data looks good
-- Don't forget you can also use debugger!
-- It should look like this https://share.cleanshot.com/RCYdjTCQ
+The tests use saved HTML and local fixtures rather than crawling Canyon.
+The build writes to `actors-dist/canyon-com/` and refreshes the local collector
+file. To add an actor, follow the [source format](README.md#actor-sources),
+add an offline regression test, and review the generated files before staging.
 
-#### Create a new scraper
+After changing a shared utility, use `npm run bundler:sync-utils` to refresh
+tracked copies without rebuilding whole packages. Do not edit generated code
+directly.
 
-- Create a new file in `actors` folder, e.g. `actors/decathlon-cz.ts`
-- Do your best, take inspiration from existing scrapers
-- Submit PR
-- When running on the platform, it will automatically save the results to database instead of the file system. No need to worry about that :)
+## Check the runtime and tooling
 
-## Linting
+```sh
+npm --prefix actors run test:runtime
+npm run test:review-fixes
+```
 
-Use Node.js 20.19+, 22.13+, or 24+ and run `npm install`, then `npm run lint`.
-ESLint 10 uses `eslint.config.js`; `.eslintrc.cjs` is no longer used. The flat config
-keeps the project's backtick preference and educational unused-parameter exceptions,
-with separate TypeScript, CommonJS, and test settings. Generated actor distributions
-and runtime storage are excluded.
+For package tests and ESLint, also install the local packages:
 
-The local rule plugin and shareable actor preset also target ESLint 10. Install their
-dependencies with `npm install --prefix packages/eslint-plugin-apify-actor` and
-`npm install --prefix packages/eslint-config-apify-actor`. The shareable preset exports
-a flat-config array; its TypeScript promise rules require a project tsconfig.
+```sh
+npm --prefix packages/eslint-plugin-apify-actor install
+npm --prefix packages/eslint-config-apify-actor install
+npm test -- --runInBand
+npm run test:lint-config
+npm run lint
+```
+
+ESLint 10 uses the root `eslint.config.js`. The shareable preset uses
+type-aware TypeScript rules and expects a project tsconfig. Repository-wide
+lint reports outstanding source issues even when the config smoke tests pass.
+
+For Python tests, follow the [Bikero scraper instructions](actors-classic/bikero-cz-py/README.md).
+Before making the repository public, read [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md).
