@@ -30,7 +30,7 @@ rewriting them. Do not edit generated code directly.
 ## Run offline checks
 
 Run all actor and runtime Node tests with one command, then run the
-repository checks and the Alza Jest suite:
+repository checks and Jest tests for Alza and the shared price parser:
 
 ```sh
 npm --prefix actors test

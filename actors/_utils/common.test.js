@@ -1,10 +1,16 @@
-import * as common from "./common.js"
+import { parsePrice } from "./common.js"
 
-test(`parsePrice`, () => {
-  const fn = common.parsePrice
-  expect(fn(`1.099 €`)).toEqual({ amount: 1099, currency: undefined })
-  expect(fn(`10.999 €`)).toEqual({ amount: 10999, currency: undefined })
-  expect(fn(`124.99€`)).toEqual({ amount: 124.99, currency: undefined })
-  expect(fn(`1.271,01 €`)).toEqual({ amount: 1271.01, currency: undefined })
-  expect(fn(` <span>from</span>  120.99€`)).toEqual({ amount: 120.99, currency: undefined })
+jest.mock(`dotenv`, () => ({ config: () => {} }))
+jest.mock(`filenamify`, () => value => value)
+jest.mock(`crawlee`, () => ({}))
+jest.mock(`@crawlee/memory-storage`, () => ({}))
+
+test.each([
+  [`1.099 €`, 1099],
+  [`10.999 €`, 10999],
+  [`124.99€`, 124.99],
+  [`1.271,01 €`, 1271.01],
+  [` <span>from</span>  120.99€`, 120.99],
+])(`parses %s as %s`, (raw, amount) => {
+  expect(parsePrice(raw)).toEqual({ amount, currency: undefined })
 })

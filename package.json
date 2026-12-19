@@ -8,7 +8,7 @@
     "purge-special-storage": "rm -rf actors/*.storage",
     "lint-packages": "eslint packages",
     "test": "jest packages",
-    "test:review-fixes": "node --test scripts/review-regressions.node-test.cjs scripts/sync-dist-utils.node-test.cjs && jest --runInBand actors/alza.test.js",
+    "test:review-fixes": "node --test scripts/review-regressions.node-test.cjs scripts/sync-dist-utils.node-test.cjs && jest --runInBand --runTestsByPath actors/alza.test.js actors/_utils/common.test.js",
     "chore:ncu": "ncu && for dir in packages/*; do (cd $dir && ncu); done",
     "chore:package-json": "sort-package-json \"package.json\" \"packages/*/package.json\"",
     "chore:readme-toc": "markdown-toc -i --maxdepth 2 README.md",
@@ -55,7 +55,7 @@
   "jest": {
     "testEnvironment": "node",
     "testMatch": [
-      "<rootDir>/actors/*.test.js",
+      "<rootDir>/actors/**/*.test.js",
       "<rootDir>/packages/**/*.test.js"
     ]
   },
