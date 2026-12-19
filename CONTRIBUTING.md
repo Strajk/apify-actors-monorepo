@@ -49,8 +49,8 @@ npm run lint
 ```
 
 ESLint 10 uses the root `eslint.config.js`. The shareable preset uses
-type-aware TypeScript rules and expects a project tsconfig. Repository-wide
-lint reports outstanding source issues even when the config smoke tests pass.
+type-aware TypeScript rules and expects a project tsconfig. A clean checkout
+should lint without warnings; local untracked experiments may still be picked up.
 
 For Python tests, follow the [Bikero scraper instructions](actors-classic/bikero-cz-py/README.md).
 The [offline checks workflow](.github/workflows/checks.yml) runs the Node checks
