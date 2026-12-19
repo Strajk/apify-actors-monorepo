@@ -27,6 +27,8 @@ An inline union of string literals in `Input` becomes a dropdown without a
 generated default.
 If the crawler is created in a helper, set `@dockerfileTemplate: Playwright`
 or `@dockerfileTemplate: Puppeteer` in the entrypoint when a browser image is needed.
+An exact `playwright` version in `actors/package.json` selects the Firefox image
+tag for that release when using the Playwright template.
 
 ```ts
 /**

@@ -9,7 +9,7 @@
   "dependencies": {
     "apify": "^3.7.2",
     "crawlee": "^3.18.2",
-    "playwright": "*",
+    "playwright": "1.66.1",
     "pg": "^8.8.0",
     "pg-connection-string": "^2.5.0",
     "dotenv": "^16.0.3",

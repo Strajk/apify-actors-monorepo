@@ -77,12 +77,6 @@ class ActorVisitor extends Visitor {
     if (!frontmatter.buildTag) frontmatter.buildTag = `latest` // double check what exactly is a logic behind this
     if (!frontmatter.env) frontmatter.env = null // double check parsing env if present
 
-    // Actors that construct their crawler in a helper can select a template explicitly.
-    const det = determineActorMetas(this._rawFile, frontmatter.dockerfileTemplate)
-    if (!frontmatter.dockerfile) frontmatter.dockerfile = det.dockerfile // double check parsing template if present
-    if (!frontmatter.defaultRunOptions) frontmatter.defaultRunOptions = det.defaultRunOptions // double check parsing template if present
-    if (!frontmatter.crawlerName) frontmatter.crawlerName = det.crawlerName // double check parsing template if present
-
     // Shove it to the collector
     Object.assign(this._collector, frontmatter) // TODO: Maybe assign to collector.frontmatter
     // console.log(`[ActorVisitor] frontmatter`, JSON.stringify(frontmatter, null, 2))
@@ -264,6 +258,10 @@ class ActorVisitor extends Visitor {
     // 💾 package.json
     const actorManifestPath = path.join(path.dirname(filePath), `package.json`)
     const actorDependencies = fs.existsSync(actorManifestPath) ? JSON.parse(fs.readFileSync(actorManifestPath, `utf8`)).dependencies ?? {} : {}
+    const template = determineActorMetas(srcRaw, collector.dockerfileTemplate, actorDependencies.playwright)
+    collector.dockerfile ||= template.dockerfile
+    collector.defaultRunOptions ||= template.defaultRunOptions
+    collector.crawlerName ||= template.crawlerName
     const packageJsonDependencies = collector.npmDeps.reduce((acc, cur) => {
       acc[cur] = actorDependencies[cur] ?? `*`
       return acc
@@ -688,7 +686,7 @@ function tsTypeToOutputSchema (type, key) {
   }
 }
 
-function determineActorMetas (rawContent, dockerfileTemplate) {
+function determineActorMetas (rawContent, dockerfileTemplate, playwrightVersion) {
   const defaultRunOptions = {
     build: `latest`,
     timeoutSecs: 3600,
@@ -763,14 +761,16 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
           COPY . ./
         `),
       }
-    case `Playwright`:
+    case `Playwright`: {
+      // Firefox binaries are tied to the Playwright release, not to Node alone.
+      const tag = /^\d+\.\d+\.\d+$/.test(playwrightVersion) ? `24-${playwrightVersion}` : `24`
       return {
         crawlerName: `Playwright`,
         defaultRunOptions: { ...defaultRunOptions, memoryMbytes: 4096 },
         // OPINION WARNING: Using Firefox!
         // TODO: Allow specifying browser
         dockerfile: stripIndent(`
-          FROM apify/actor-node-playwright-firefox:24
+          FROM apify/actor-node-playwright-firefox:${tag}
           
           COPY package.json ./
           
@@ -781,6 +781,7 @@ function determineActorMetas (rawContent, dockerfileTemplate) {
           COPY . ./
         `),
       }
+    }
   }
 }
 

@@ -92,11 +92,12 @@ type Input = { token: SecretString, alternateToken?: SecretString, label: string
   }
 })
 
-test(`honors a Docker template override without an inline crawler constructor`, () => {
+test.each([[`1.2.3`, `24-1.2.3`], [`^1.2.3`, `24`]])(`honors the Playwright template override with dependency %s`, (version, tag) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-template-`))
   try {
     const entry = path.join(dir, `actors`, `browser.ts`)
     fs.mkdirSync(path.dirname(entry))
+    fs.writeFileSync(path.join(dir, `actors`, `package.json`), JSON.stringify({ dependencies: { playwright: version } }))
     fs.writeFileSync(entry, `/**
  * @title: Browser actor
  * @dockerfileTemplate: Playwright
@@ -105,7 +106,7 @@ console.log('The browser is created outside this entrypoint')
 `)
     execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--file=${entry}`], { stdio: `pipe` })
     const dist = path.join(dir, `actors-dist`, `browser`)
-    expect(fs.readFileSync(path.join(dist, `Dockerfile`), `utf8`)).toMatch(/^FROM apify\/actor-node-playwright-firefox:24/m)
+    expect(fs.readFileSync(path.join(dist, `Dockerfile`), `utf8`).split(`\n`)[0]).toBe(`FROM apify/actor-node-playwright-firefox:${tag}`)
     expect(JSON.parse(fs.readFileSync(path.join(dist, `apify.json`))).defaultRunOptions.memoryMbytes).toBe(4096)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
