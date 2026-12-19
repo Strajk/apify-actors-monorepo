@@ -2,6 +2,10 @@
 
 Apify actors (scrapers and crawlers), primarily TypeScript entrypoints bundled into deployable Apify packages.
 
+## Public repository
+
+The repository is public on GitHub. Pushing a commit publishes its code, fixtures, commit message, and history, and deleting a file later does not remove earlier versions. Never commit credentials, tokens, personal data, or unredacted captures of authenticated pages; keep local secrets in the ignored `.env`. Write code comments, docs, and commit messages for outside readers. Before pushing, run `npm run check:public-release` (see [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md)). It only catches known credential patterns, so review new fixtures yourself.
+
 ## Layout
 
 - `actors/<name>.ts`: the actor sources. The leading JSDoc frontmatter (`@title`, `@description`, ...) and the `Input`/`Output` types generate the input schema and dataset view; the format is in [README.md](README.md#actor-sources). Shared helpers live in `actors/_utils/`.
