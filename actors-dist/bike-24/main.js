@@ -1,8 +1,7 @@
 import { URL } from "node:url";
 import { Actor } from "apify";
-import { CheerioCrawler, createCheerioRouter, utils as crawleeUtils } from "crawlee";
+import { CheerioCrawler, createCheerioRouter, Session, utils as crawleeUtils } from "crawlee";
 import playwright from "playwright";
-import { Session } from "@crawlee/core";
 import { init, niceCrawlerOptions, save } from "./_utils/common.js";
 const LABELS = {
     INDEX: `INDEX`,

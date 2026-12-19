@@ -3,8 +3,7 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { load } from 'cheerio'
-import { Configuration, log } from 'crawlee'
-import { MemoryStorage } from '@crawlee/memory-storage'
+import { Configuration, MemoryStorage, log } from 'crawlee'
 import { validateCanyonInput, canyonUrl, listingUrl, discoverLinks, parseAmount, parseProduct, parseComponents, componentsUrl, createCanyonCrawler } from './_utils/canyon.js'
 
 const base = `https://www.canyon.com/en-cz/`

@@ -8,8 +8,7 @@ import { config } from 'dotenv'
 import findConfig from "find-config"
 import { Client as ElasticClient } from "@elastic/elasticsearch"
 import filenamify from 'filenamify'
-import { Configuration, Dataset } from 'crawlee'
-import { MemoryStorage } from '@crawlee/memory-storage'
+import { Configuration, Dataset, MemoryStorage } from 'crawlee'
 
 config({ path: findConfig(`.env`) })
 

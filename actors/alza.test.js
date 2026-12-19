@@ -5,7 +5,6 @@ const { transformSync } = require(require.resolve(`@swc/core`, { paths: [path.jo
 
 jest.mock(`filenamify`, () => value => value)
 jest.mock(`crawlee`, () => ({}))
-jest.mock(`@crawlee/memory-storage`, () => ({}))
 jest.mock(`dotenv`, () => ({ config: () => {} }))
 const { parsePrice } = require(`./_utils/common.js`)
 

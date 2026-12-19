@@ -14,8 +14,7 @@
     "dotenv": "*",
     "find-config": "*",
     "@elastic/elasticsearch": "^8.2.1",
-    "filenamify": "^5.1.1",
-    "@crawlee/memory-storage": "^3.18.2"
+    "filenamify": "^5.1.1"
   },
   "apify": {
     "title": "Alza (alza.cz/sk) scraper",

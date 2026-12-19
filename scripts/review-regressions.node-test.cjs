@@ -24,7 +24,6 @@ function loadCommon (queryWrite = sql => ({ rowCount: sql.includes(`DO UPDATE`) 
     os: { platform: () => `linux` }, pg: { Client }, 'pg-connection-string': () => ({}),
     dotenv: { config () {} }, 'find-config': () => undefined,
     '@elastic/elasticsearch': {}, filenamify: x => x, crawlee: { Dataset: { async pushData () {} } },
-    '@crawlee/memory-storage': {},
   }
   const module = { exports: {} }
   const process = { env: { PG_CONNECTION_STRING_NORMALIZED: `mock`, PG_DATA_TABLE: `products`, PG_DATA_PRICE_TABLE: `prices`, APIFY_DONT_STORE_IN_DATASET: `true` }, execArgv: [] }
@@ -123,7 +122,7 @@ for (const sourcePath of [`actors/bike-24.ts`, `actors-dist/bike-24/main.js`]) {
       apify: { Actor: { main () {} } },
       crawlee: { createCheerioRouter: () => ({ addHandler () {} }), utils: { async sleep () {} } },
       playwright: { firefox: { async launch (options) { launchOptions = options; return browser } } },
-      '@crawlee/core': {}, './_utils/common.js': {},
+      './_utils/common.js': {},
     }
     const module = { exports: {} }
     vm.runInNewContext(swc.transformSync(source, { jsc: { parser: { syntax: `typescript` }, target: `es2022` }, module: { type: `commonjs` } }).code,

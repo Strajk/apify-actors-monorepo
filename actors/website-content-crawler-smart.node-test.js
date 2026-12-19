@@ -1,8 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { Configuration, log } from 'crawlee'
-import { MemoryStorage } from '@crawlee/memory-storage'
+import { Configuration, MemoryStorage, log } from 'crawlee'
 import { normalizeUrl, validateSmartInput, extractContent, createSmartCrawler } from './_utils/smart-content.js'
 
 log.setLevel(log.LEVELS.ERROR)

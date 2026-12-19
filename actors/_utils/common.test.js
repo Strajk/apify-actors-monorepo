@@ -3,7 +3,6 @@ import { parsePrice } from "./common.js"
 jest.mock(`dotenv`, () => ({ config: () => {} }))
 jest.mock(`filenamify`, () => value => value)
 jest.mock(`crawlee`, () => ({}))
-jest.mock(`@crawlee/memory-storage`, () => ({}))
 
 test.each([
   [`1.099 €`, 1099],

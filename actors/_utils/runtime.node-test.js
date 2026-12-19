@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { test } from 'node:test'
 import { Actor } from 'apify'
-import { BasicCrawler, CheerioCrawler, Configuration, log } from 'crawlee'
-import { MemoryStorage } from '@crawlee/memory-storage'
+import { BasicCrawler, CheerioCrawler, Configuration, MemoryStorage, log } from 'crawlee'
 
 // No production consumers: test the single modern runtime, not compatibility shims.
 test(`Apify 3 exposes actor storage and lifecycle APIs`, () => {

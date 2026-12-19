@@ -2,8 +2,6 @@
   "type": "module",
   "dependencies": {
     "@apify/log": "^2.1.4",
-    "@crawlee/browser-pool": "^3.18.2",
-    "@crawlee/memory-storage": "^3.18.2",
     "@elastic/elasticsearch": "^8.2.1",
     "@extractus/article-extractor": "^9.0.1",
     "apify": "^3.7.2",
