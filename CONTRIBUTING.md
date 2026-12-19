@@ -1,6 +1,8 @@
 # Contributing
 
-Use Node.js 24 and run these commands from the repository root:
+Use the Node.js version in [`.node-version`](.node-version) (also used by CI).
+If you use `fnm`, select it with `fnm use`. Then run these commands from the
+repository root:
 
 ```sh
 npm ci
