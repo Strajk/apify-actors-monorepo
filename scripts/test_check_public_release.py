@@ -88,3 +88,11 @@ class PublicReleaseCheckTests(unittest.TestCase):
         result = self.check_release(nested)
         self.assertEqual(result.returncode, 1)
         self.assertIn('History is shallow', result.stdout)
+
+    def test_reports_submodules_instead_of_reading_them_as_blobs(self):
+        oid = self.git('rev-parse', 'HEAD').stdout.strip()
+        self.git('update-index', '--add', '--cacheinfo', f'160000,{oid},vendor/example')
+        result = self.check_release()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('vendor/example: submodule content is outside this check', result.stdout)
+        self.assertNotIn('Traceback', result.stderr)

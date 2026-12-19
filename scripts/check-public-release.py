@@ -15,6 +15,27 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
 
+def read_git_objects(rows):
+    """Read one object at a time without launching Git for every ID."""
+    command = ['git', 'cat-file', '--batch']
+    with subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as batch:
+        for oid, name in rows:
+            batch.stdin.write(oid + b'\n')
+            batch.stdin.flush()
+            header = batch.stdout.readline().split()
+            if len(header) != 3 or header[0] != oid:
+                raise RuntimeError(f'Cannot read Git object {oid.decode()}')
+            _, kind, size = header
+            size = int(size)
+            data = batch.stdout.read(size)
+            if len(data) != size or batch.stdout.read(1) != b'\n':
+                raise RuntimeError(f'Incomplete Git object {oid.decode()}')
+            yield oid, name, kind, data
+        batch.stdin.close()
+        if status := batch.wait():
+            raise subprocess.CalledProcessError(status, command)
+
+
 PATTERNS = {
     'private key': rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',
     'GitHub token': rb'\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{30,})',
@@ -35,7 +56,7 @@ def scan(data, location):
             failures.append(f'{location}: suspected {label} (value withheld)')
 
 
-entries = {}
+index_objects = []
 for entry in git('ls-files', '--stage', '-z').split(b'\0'):
     if not entry:
         continue
@@ -45,12 +66,22 @@ for entry in git('ls-files', '--stage', '-z').split(b'\0'):
     if stage != b'0':
         failures.append(f'{name}: unresolved merge entry')
         continue
-    entries[name] = git('cat-file', 'blob', oid.decode())
-    scan(entries[name], f'index:{name}')
+    if mode == b'160000':
+        failures.append(f'{name}: submodule content is outside this check; review it before publication')
+        continue
+    index_objects.append((oid, name))
     if mode == b'120000':
         failures.append(f'{name}: review symlink target before publication')
     if re.search(r'(^|/)\.env($|\.)', name) and not name.endswith('.example'):
         failures.append(f'{name}: environment file must not be published')
+
+entries = {}
+for _, name, kind, data in read_git_objects(index_objects):
+    if kind != b'blob':
+        failures.append(f'{name}: expected an indexed blob')
+        continue
+    entries[name] = data
+    scan(data, f'index:{name}')
 
 required = [
     'actors/_utils/runtime.node-test.js',
@@ -76,10 +107,10 @@ except (ValueError, TypeError, KeyError):
     failures.append(f'{manifest}: invalid staged dependency manifest')
 
 # Scan blobs reachable from the branch to be published, not checkpoint refs.
-for row in git('rev-list', '--objects', 'HEAD').splitlines():
-    oid, _, name = row.partition(b' ')
-    if git('cat-file', '-t', oid.decode()).strip() == b'blob':
-        scan(git('cat-file', 'blob', oid.decode()), f'HEAD history:{name.decode(errors="replace")}:{oid.decode()[:12]}')
+history = (row.partition(b' ')[::2] for row in git('rev-list', '--objects', 'HEAD').split(b'\n') if row)
+for oid, name, kind, data in read_git_objects(history):
+    if kind == b'blob':
+        scan(data, f'HEAD history:{name.decode(errors="replace")}:{oid.decode()[:12]}')
 
 if not any(name in entries for name in ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'COPYING']):
     failures.append('Repository-wide license is not staged; select release terms first')
