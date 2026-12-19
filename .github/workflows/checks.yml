@@ -32,6 +32,8 @@ jobs:
             packages/shared/package-lock.json
             packages/eslint-plugin-apify-actor/package-lock.json
             packages/eslint-config-apify-actor/package-lock.json
+            actors-classic/demo-ultra-nightmare-mode/package-lock.json
+            actors-classic/request-queue-demo/package-lock.json
       - name: Install dependencies
         run: |
           npm ci
@@ -40,8 +42,8 @@ jobs:
           npm --prefix packages/bundler ci
           npm --prefix packages/eslint-plugin-apify-actor ci
           npm --prefix packages/eslint-config-apify-actor ci
-          npm --prefix actors-classic/demo-ultra-nightmare-mode install
-          npm --prefix actors-classic/request-queue-demo install
+          npm --prefix actors-classic/demo-ultra-nightmare-mode ci
+          npm --prefix actors-classic/request-queue-demo ci
       - name: Lint
         run: npm run lint -- --max-warnings=0
       - name: Verify generated distributions

@@ -6,7 +6,7 @@ uses the URL as a queue key; it does not fetch a page or require a token.
 Run from the repository root:
 
 ```sh
-npm --prefix actors-classic/request-queue-demo install
+npm --prefix actors-classic/request-queue-demo ci
 npm --prefix actors-classic/request-queue-demo test
 npm --prefix actors-classic/request-queue-demo start
 ```
