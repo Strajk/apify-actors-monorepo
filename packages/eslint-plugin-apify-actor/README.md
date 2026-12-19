@@ -1,8 +1,8 @@
 # @apify/eslint-plugin-apify-actor
 
-🚨 Work & docs in progress
+This plugin exports [custom ESLint rules](rules/) for Apify actors. For the
+rules enabled by default and their severity, see the
+[actor preset](../eslint-config-apify-actor/index.js). The plugin itself does
+not export a recommended config.
 
-Rules with their description & default values are now in Google Sheets. This is for easier & faster development.
-Probably will be migrated directly to this repo in the future.
-
-https://docs.google.com/spreadsheets/d/19PjVrFzYiKQnvDHtIaVhJlelaVzsqs4S9GLk_dY9jQ8/edit?usp=sharing
+To use the preset from this checkout, see the [local package guide](../README.md).

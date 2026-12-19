@@ -9,8 +9,9 @@ TypeScript actor sources into standalone Apify packages.
 - [`actors-classic/`](actors-classic/) contains standalone projects, including the
   [Bikero Python scraper](actors-classic/bikero-cz-py/) and the
   [offline Crawlee failure demo](actors-classic/demo-ultra-nightmare-mode/).
-- [`packages/bundler/`](packages/bundler/) generates JavaScript, dependency
-  manifests, Dockerfiles and Apify schemas.
+- [`packages/`](packages/README.md) contains the bundler, shared helpers, and
+  ESLint tooling. The bundler generates JavaScript, dependency manifests,
+  Dockerfiles and Apify schemas.
 
 See [Contributing](CONTRIBUTING.md) to set up the repo and run offline checks,
 or [Public release](PUBLIC_RELEASE.md) before publishing the repository.
