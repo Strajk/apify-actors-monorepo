@@ -10,7 +10,8 @@ import { Client as ElasticClient } from "@elastic/elasticsearch"
 import filenamify from 'filenamify'
 import { Configuration, Dataset, MemoryStorage } from 'crawlee'
 
-config({ path: findConfig(`.env`) })
+// dotenv 17+ logs "injected env (N) from .env" by default, even when no file exists (as on the platform).
+config({ path: findConfig(`.env`), quiet: true })
 
 const elasticIndexName = `actors-monorepo-shops`
 
