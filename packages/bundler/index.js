@@ -135,6 +135,7 @@ class ActorVisitor extends Visitor {
         }
         const type = typeAnnotation.type
         let kindNative = typeAnnotation.kind
+        let choices
         if (example) example = coerceStringToValue(example)
 
         // TODO: Nicer
@@ -148,9 +149,15 @@ class ActorVisitor extends Visitor {
               ? `array` : `TsArrayType`
           } else if (type === `TsTupleType`) {
             kindNative = `array`
-          } else if (type === `TsUnionType` && typeAnnotation.types.every(x => x.type === `TsLiteralType`)) { // e.g. mode: `TEST` | `LIVE`,
-            // TODO: List options in input schema
+          } else if (type === `TsUnionType` && typeAnnotation.types.every(member => member.type === `TsLiteralType`)) {
             kindNative = `string`
+            if (name === `Input`) {
+              const values = typeAnnotation.types.map(({ literal }) => {
+                if (literal.type === `StringLiteral`) return literal.value
+                if (literal.type === `TemplateLiteral` && !literal.types.length) return literal.quasis[0].cooked
+              })
+              if (values.every(value => typeof value === `string`)) choices = [...new Set(values)]
+            }
           } else {
             const ref = typeAnnotation.typeName?.value
             if (name === `Input` && ref === `SecretString`) kindNative = ref
@@ -161,6 +168,7 @@ class ActorVisitor extends Visitor {
           kind: kindNative,
           optional,
           example, //
+          choices,
         }
         return acc
       }, {}) // {"mode":{"kind":"string","optional":false},"debug":{"kind":"boolean","optional":false}}
@@ -543,7 +551,9 @@ class ActorVisitor extends Visitor {
 })()
 
 // https://raw.githubusercontent.com/apify/apify-shared-js/master/packages/input_schema/src/schema.json
-function tsTypeToJsonSchema ({ kind, example }, key) {
+function tsTypeToJsonSchema ({ kind, example, choices }, key) {
+  if (choices) return { type: `string`, editor: `select`, enum: choices }
+
   if (Array.isArray(kind)) {
     // Either:
     // * [string]

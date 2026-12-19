@@ -21,7 +21,11 @@
       "title": "Mode",
       "description": "",
       "type": "string",
-      "editor": "textfield"
+      "editor": "select",
+      "enum": [
+        "TEST",
+        "LIVE"
+      ]
     },
     "debug": {
       "title": "Debug",

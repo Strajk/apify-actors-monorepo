@@ -23,6 +23,8 @@ The bundler reads metadata from a leading JSDoc comment and uses the TypeScript
 A sibling PNG is optional. For credentials, import the `SecretString` type from
 [`actors/_utils/types.ts`](actors/_utils/types.ts) and use it in `Input` to mark
 the field as secret in Apify. This doesn't protect plaintext local input files.
+An inline union of string literals in `Input` becomes a dropdown without a
+generated default.
 
 ```ts
 /**

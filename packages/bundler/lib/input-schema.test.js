@@ -40,6 +40,32 @@ type Output = { title: string, tags: string[] | null };
   }
 })
 
+test(`offers literal-mode choices without inventing a default or constraining other string inputs`, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-schema-`))
+  try {
+    const entry = path.join(dir, `actors`, `options.ts`)
+    fs.mkdirSync(path.dirname(entry))
+    fs.writeFileSync(entry, `
+type Input = { mode?: \`TEST\` | 'LIVE', pattern: \`custom-\${string}\` | 'automatic' };
+type Output = { status: 'OK' | 'FAILED' };
+`)
+    execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--file=${entry}`], { stdio: `pipe` })
+    const read = file => JSON.parse(fs.readFileSync(path.join(dir, `actors-dist/options`, file)))
+    const schema = read(`INPUT_SCHEMA.json`)
+    expect(schema.properties.mode).toMatchObject({ type: `string`, editor: `select`, enum: [`TEST`, `LIVE`] })
+    expect(schema.properties.mode).not.toHaveProperty(`default`)
+    expect(schema.properties.mode).not.toHaveProperty(`prefill`)
+    expect(schema.properties.pattern).toMatchObject({ type: `string`, editor: `textfield` })
+    expect(schema.required).toEqual([`pattern`])
+    const actor = read(`.actor/actor.json`)
+    expect(actor.storages.dataset.views.overview.display.columns).toContainEqual(
+      expect.objectContaining({ field: `status`, format: `text` }),
+    )
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test(`marks declared secret strings and the injected database connection string as secret`, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-schema-`))
   try {
