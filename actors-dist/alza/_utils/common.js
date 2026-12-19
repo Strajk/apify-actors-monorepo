@@ -1,7 +1,6 @@
 import { createHash } from 'crypto'
 import os from "os"
 import path from "path"
-// eslint-disable-next-line @apify/apify-actor/no-forbidden-node-internals
 import fs from "fs"
 import pg from "pg"
 import pgConnectionString from 'pg-connection-string'
@@ -58,7 +57,6 @@ export async function init ({ actorNameOverride }, restInput) {
 
     // const mapping = await elasticClient.indices.getMapping({ index: actorName })
 
-    // eslint-disable-next-line no-inner-declarations
     async function enforceIndexMapping () {
       const doesIndexExist = await elasticClient.indices.exists({ index: elasticIndexName })
       if (!doesIndexExist) await elasticClient.indices.create({ index: elasticIndexName })
@@ -101,7 +99,6 @@ export async function init ({ actorNameOverride }, restInput) {
     WHERE table_schema = 'public'
   `)
 
-    // eslint-disable-next-line camelcase
     const tableExists = tables.some(({ table_name }) => table_name === process.env.PG_DATA_TABLE)
     if (!tableExists) {
       throw new Error(`Table ${process.env.PG_DATA_TABLE} does not exist in database ${pgConfig.database}`)
@@ -123,9 +120,7 @@ export async function init ({ actorNameOverride }, restInput) {
     WHERE table_schema = 'public'
   `)
 
-    // eslint-disable-next-line camelcase
     const tableMainExists = tables.some(({ table_name }) => table_name === process.env.PG_DATA_TABLE)
-    // eslint-disable-next-line camelcase
     const tablePricesExists = tables.some(({ table_name }) => table_name === process.env.PG_DATA_PRICE_TABLE)
     if (!tableMainExists) throw new Error(`Table ${process.env.PG_DATA_TABLE} does not exist in database ${pgConfig.database}`)
     if (!tablePricesExists) throw new Error(`Table ${process.env.PG_DATA_PRICE_TABLE} does not exist in database ${pgConfig.database}`)
@@ -161,12 +156,11 @@ export const sleepUntil = async (datetime) => {
 
 // TODO: Uff, nicer! But at least it's tested
 export function parsePrice (string) {
-  let amount, currency
+  let amount
   const noText = string.replace(/[^\d,.]/g, ``)
   const decimals = noText.match(/([,.])(\d{2})$/)
   if (decimals) {
     const decimalSeparator = decimals[1] // ?
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
     const decimalAmount = decimals[2] // ?
     const mainAmount = noText.split(decimalSeparator)[0].replace(/\D/g, ``)
     amount = parseFloat(mainAmount + `.` + decimalAmount) // ?
@@ -174,7 +168,7 @@ export function parsePrice (string) {
     const justNumbers = noText.replace(/[,.]/g, ``)
     amount = parseInt(justNumbers)
   }
-  return { amount, currency }
+  return { amount, currency: undefined }
 }
 
 export function toNumberOrNull (str) {
@@ -350,7 +344,7 @@ export function parseEnvFromInput (input) {
     if (key === key.toUpperCase()) env[key] = input[key]
   }
   // Actor inputs may contain credentials; diagnostics must never disclose values.
-  console.log(`[parseEnvFromInput] keys: ${Object.keys(env).join(', ')}`)
+  console.log(`[parseEnvFromInput] keys: ${Object.keys(env).join(`, `)}`)
   Object.assign(process.env, env)
 }
 

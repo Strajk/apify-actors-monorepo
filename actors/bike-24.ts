@@ -199,11 +199,6 @@ async function unblock (session: Session, proxyConfiguration) {
 
   await page.route(`**/*`, (route) => {
     const request = route.request()
-    const url = request.url()
-    const method = request.method() // GET, POST, etc.
-    const resourceType = request.resourceType() // document, stylesheet, image, ...
-    // console.log(`🔵 Playwright route: ${method} ${url} (${resourceType})`)
-
     // use the first main request to store the sent headers
     if (!headersToSet) headersToSet = pickHeaders(request.headers())
 
