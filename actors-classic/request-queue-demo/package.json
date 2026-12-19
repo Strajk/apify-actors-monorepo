@@ -1,0 +1,14 @@
+{
+  "name": "request-queue-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node main.js",
+    "test": "node --test main.node-test.js"
+  },
+  "dependencies": {
+    "@crawlee/memory-storage": "^3.18.2",
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2"
+  }
+}
