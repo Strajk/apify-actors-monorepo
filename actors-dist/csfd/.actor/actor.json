@@ -1,0 +1,83 @@
+{
+  "actorSpecification": 1,
+  "name": "csfd-csfd-cz-charts-scraper",
+  "title": "CSFD (csfd.cz) charts scraper",
+  "description": "Scrapes movie metadata from the ČSFD best-films chart.",
+  "version": "0.1.0",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "CSFD (csfd.cz) charts scraper",
+      "description": "Scrapes movie metadata from the ČSFD best-films chart.",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "description": "Overview of the most important fields",
+          "transformation": {
+            "fields": [
+              "image",
+              "url",
+              "name",
+              "year",
+              "ratingValue",
+              "ratingCount",
+              "duration",
+              "directors",
+              "actors"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "columns": [
+              {
+                "label": "Image",
+                "field": "image",
+                "format": "image"
+              },
+              {
+                "label": "Url",
+                "field": "url",
+                "format": "link"
+              },
+              {
+                "label": "Name",
+                "field": "name",
+                "format": "text"
+              },
+              {
+                "label": "Year",
+                "field": "year",
+                "format": "number"
+              },
+              {
+                "label": "Rating Value",
+                "field": "ratingValue",
+                "format": "number"
+              },
+              {
+                "label": "Rating Count",
+                "field": "ratingCount",
+                "format": "number"
+              },
+              {
+                "label": "Duration",
+                "field": "duration",
+                "format": "number"
+              },
+              {
+                "label": "Directors",
+                "field": "directors",
+                "format": "array"
+              },
+              {
+                "label": "Actors",
+                "field": "actors",
+                "format": "array"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

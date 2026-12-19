@@ -1,0 +1,11 @@
+{
+  "name": "csfd-csfd-cz-charts-scraper",
+  "version": "0.1",
+  "buildTag": "latest",
+  "env": null,
+  "defaultRunOptions": {
+    "build": "latest",
+    "timeoutSecs": 3600,
+    "memoryMbytes": 1024
+  }
+}

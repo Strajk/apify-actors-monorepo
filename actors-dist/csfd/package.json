@@ -1,0 +1,25 @@
+{
+  "name": "csfd-csfd-cz-charts-scraper",
+  "description": "Scrapes movie metadata from the ČSFD best-films chart.",
+  "type": "module",
+  "scripts": {
+    "start": "node ./main.js",
+    "push-to-apify-platform": "npx apify push"
+  },
+  "dependencies": {
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2"
+  },
+  "apify": {
+    "title": "CSFD (csfd.cz) charts scraper",
+    "description": "Scrapes movie metadata from the ČSFD best-films chart.",
+    "isPublic": false,
+    "isDeprecated": false,
+    "isAnonymouslyRunnable": true,
+    "notice": "",
+    "pictureUrl": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "categories": null
+  }
+}
