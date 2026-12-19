@@ -24,7 +24,6 @@ export default [
       ...actorRules,
       ...promise.configs.recommended.rules,
       'promise/prefer-await-to-callbacks': `error`,
-      'unicorn/better-regex': `error`,
       'unicorn/new-for-builtins': `error`,
       'default-case-last': `error`,
       'no-debugger': `warn`,
