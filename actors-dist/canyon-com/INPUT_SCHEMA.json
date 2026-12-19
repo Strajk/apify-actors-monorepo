@@ -6,7 +6,7 @@
   "properties": {
     "mode": {
       "title": "Mode",
-      "description": "",
+      "description": "FULL discovers categories. TEST_LIST crawls category pages. TEST_ITEM crawls only supplied product URLs.",
       "type": "string",
       "editor": "select",
       "default": "FULL",
@@ -23,14 +23,14 @@
       ]
     },
     "baseUrl": {
-      "title": "Baseurl",
-      "description": "",
+      "title": "Base URL",
+      "description": "Canyon locale homepage, including the final slash. Defaults to https://www.canyon.com/en-cz/.",
       "type": "string",
       "editor": "textfield"
     },
     "urls": {
-      "title": "Urls",
-      "description": "",
+      "title": "URLs",
+      "description": "Use category URLs for listing runs or product URLs for TEST_ITEM. All URLs must match the selected locale.",
       "type": "array",
       "editor": "stringList"
     },
@@ -42,8 +42,8 @@
       "default": false
     },
     "maxRequests": {
-      "title": "Maxrequests",
-      "description": "",
+      "title": "Max requests",
+      "description": "Maximum number of requests. Defaults to 1,000.",
       "type": "number",
       "editor": "number"
     },
@@ -51,7 +51,7 @@
       "sectionCaption": "Advanced",
       "sectionDescription": "Advanced options, use only if you know what you're doing.",
       "title": "Use in-memory request queue instead of the native one",
-      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "description": "An in-memory queue can reduce costs. Queued requests are lost if the run restarts.",
       "type": "boolean",
       "default": false,
       "editor": "checkbox"

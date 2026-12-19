@@ -21,21 +21,33 @@ import { CheerioCrawler, log } from "crawlee"
 import type { CheerioCrawlingContext } from "crawlee"
 
 type Input = {
+  /** Shop names to check. Omit this field to use all configured targets. */
   shops?: string[],
+  /** Override the presets with an object keyed by shop name. Each entry needs a URL and a CSS selector. */
   targets?: Record<string, { url: string, selector: string }>,
+  /** Name of the key-value store that holds previous snapshots. Use a distinct name for each independent monitor. */
   stateStoreName?: string,
   debug?: boolean,
 }
 
 type Output = {
+  /** Configured shop name. */
   shop: string,
+  /** Monitored page URL. */
   url: string,
+  /** CSS selector used to locate banner regions. */
   selector: string,
+  /** Comparison with the previous successful check for the same URL and selector. */
   status: `BASELINE` | `UNCHANGED` | `CHANGED`,
+  /** Time of this check in UTC. */
   checkedAt: string,
+  /** Time of the previous check, or null on a new baseline. */
   previousCheckedAt: string | null,
+  /** Previous snapshot hash, or null on a new baseline. */
   previousHash: string | null,
+  /** Hash of the current banner snapshot. */
   contentHash: string,
+  /** Text, links and images grouped by matching banner region. */
   snapshot: BannerRegion[],
 }
 

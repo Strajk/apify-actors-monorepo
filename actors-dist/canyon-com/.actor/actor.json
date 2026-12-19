@@ -4,11 +4,129 @@
   "title": "Canyon bicycle and component scraper",
   "description": "Scrapes Canyon bicycles, prices, availability and all component specifications for one locale.",
   "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "Canyon bicycle and component scraper",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
       "title": "Canyon bicycle and component scraper",
       "description": "Scrapes Canyon bicycles, prices, availability and all component specifications for one locale.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "pid": {
+            "title": "Product ID",
+            "type": "string",
+            "description": "Product ID as displayed by the shop."
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "Product name."
+          },
+          "family": {
+            "title": "Family",
+            "type": "string",
+            "description": "First word of the product name."
+          },
+          "url": {
+            "title": "URL",
+            "type": "string",
+            "description": "Product page URL."
+          },
+          "img": {
+            "title": "Image",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Product image URL."
+          },
+          "currentPrice": {
+            "title": "Current price",
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Displayed sale price, falling back to the lowest offer."
+          },
+          "originalPrice": {
+            "title": "Original price",
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original price before discounts, when available."
+          },
+          "currency": {
+            "title": "Currency",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Currency code for both prices."
+          },
+          "inStock": {
+            "title": "In stock",
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether any offer is in stock, or null if availability is unknown."
+          },
+          "components": {
+            "title": "Components",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "value": {
+                  "title": "Value",
+                  "type": "string"
+                },
+                "details": {
+                  "title": "Details",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "value",
+                "details"
+              ]
+            },
+            "description": "Component labels, values and detail lines in page order."
+          }
+        },
+        "required": [
+          "pid",
+          "name",
+          "family",
+          "url",
+          "img",
+          "currentPrice",
+          "originalPrice",
+          "currency",
+          "inStock",
+          "components"
+        ]
+      },
       "views": {
         "overview": {
           "title": "Overview",
@@ -29,58 +147,48 @@
           },
           "display": {
             "component": "table",
-            "columns": [
-              {
-                "label": "Pid",
-                "field": "pid",
+            "properties": {
+              "pid": {
+                "label": "Product ID",
                 "format": "text"
               },
-              {
+              "name": {
                 "label": "Name",
-                "field": "name",
                 "format": "text"
               },
-              {
+              "family": {
                 "label": "Family",
-                "field": "family",
                 "format": "text"
               },
-              {
-                "label": "Url",
-                "field": "url",
+              "url": {
+                "label": "URL",
                 "format": "link"
               },
-              {
-                "label": "Img",
-                "field": "img",
+              "img": {
+                "label": "Image",
                 "format": "image"
               },
-              {
-                "label": "Current Price",
-                "field": "currentPrice",
+              "currentPrice": {
+                "label": "Current price",
                 "format": "number"
               },
-              {
-                "label": "Original Price",
-                "field": "originalPrice",
+              "originalPrice": {
+                "label": "Original price",
                 "format": "number"
               },
-              {
+              "currency": {
                 "label": "Currency",
-                "field": "currency",
                 "format": "text"
               },
-              {
-                "label": "In Stock",
-                "field": "inStock",
+              "inStock": {
+                "label": "In stock",
                 "format": "boolean"
               },
-              {
+              "components": {
                 "label": "Components",
-                "field": "components",
                 "format": "array"
               }
-            ]
+            }
           }
         }
       }

@@ -36,9 +36,9 @@ test(`dataset overview exposes structured fields`, () => {
   const view = config.storages.dataset.views.overview;
   for (const field of [`price`, `priceCurrency`, `priceRaw`]) {
     assert.ok(view.transformation.fields.includes(field));
-    assert.ok(view.display.columns.some(column => column.field === field));
+    assert.ok(view.display.properties[field]);
   }
-  assert.equal(view.display.columns.find(c => c.field === `price`).format, `number`);
+  assert.equal(view.display.properties.price.format, `number`);
 });
 
 test(`real handler saves numeric price without changing existing RSS fields`, async () => {
@@ -143,7 +143,7 @@ test(`HTML handler preserves filters, skips pinned cards and awaits dataset pers
 test(`generated QA input uses URL objects and is accepted by the actor`, async () => {
   const schema = JSON.parse(readFileSync(new URL(`../actors-dist/cyklobazar-cz/INPUT_SCHEMA.json`, import.meta.url)));
   assert.equal(schema.properties.urls.editor, `requestListSources`);
-  assert.deepEqual(schema.properties.urls.prefill, [{ url: `https://www.cyklobazar.cz/u/moMPoDQ53Gmv0/jiri-vitek` }]);
+  assert.deepEqual(schema.properties.urls.prefill, [{ url: `https://www.cyklobazar.cz/vsechny-kategorie?q=canyon%20strive` }]);
   const input = Object.fromEntries(Object.entries(schema.properties)
     .filter(([, field]) => Object.hasOwn(field, `prefill`))
     .map(([key, field]) => [key, field.prefill]));

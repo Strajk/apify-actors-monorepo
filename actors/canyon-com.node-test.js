@@ -1,3 +1,5 @@
+import { buildFixture } from './test-support/build.js'
+import assertDataset from './test-support/dataset.cjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -48,6 +50,7 @@ test(`current Canyon listing fixture discovers 21 unique bikes`, () => {
 
 test(`current ProductGroup markup produces price, stock and all components`, () => {
   const item = parseProduct(load(fixture(`ultimate.html`)), productUrl)
+  assertDataset(`canyon-com`, [item])
   assert.equal(item.pid, `4369`)
   assert.equal(item.name, `Ultimate CF 8 Di2`)
   assert.equal(item.currentPrice, 101199)
@@ -150,19 +153,13 @@ test(`HTTP and parsing failures fail the run instead of silently succeeding`, as
 })
 
 test(`actor generates a runnable distribution with its component parser`, async () => {
-  const { mkdtempSync, realpathSync, mkdirSync, cpSync, symlinkSync, readFileSync, existsSync, rmSync } = await import(`node:fs`)
+  const { mkdtempSync, realpathSync, readFileSync, existsSync, rmSync } = await import(`node:fs`)
   const { tmpdir } = await import(`node:os`)
-  const { resolve, join } = await import(`node:path`)
-  const { fileURLToPath } = await import(`node:url`)
+  const { join } = await import(`node:path`)
   const { execFileSync } = await import(`node:child_process`)
-  const root = fileURLToPath(new URL(`../`, import.meta.url))
   const dir = realpathSync(mkdtempSync(join(tmpdir(), `canyon-build-test-`)))
   try {
-    for (const folder of [`actors/_utils`, `packages/bundler/lib`]) mkdirSync(join(dir, folder), { recursive: true })
-    for (const file of [`actors/canyon-com.ts`, `actors/_utils/canyon.js`, `actors/package.json`, `packages/bundler/index.js`, `packages/bundler/lib/deps.js`, `tsconfig.json`]) cpSync(resolve(root, file), join(dir, file))
-    for (const folder of [`actors`, `packages/bundler`]) symlinkSync(resolve(root, folder, `node_modules`), join(dir, folder, `node_modules`), `dir`)
-    execFileSync(process.execPath, [join(dir, `packages/bundler/index.js`), `--glob=${join(dir, `actors/canyon-com.ts`)}`], { cwd: dir })
-    const dist = join(dir, `actors-dist/canyon-com`)
+    const dist = buildFixture(dir, `canyon-com`, [`canyon.js`])
     const pkg = JSON.parse(readFileSync(join(dist, `package.json`)))
     assert.equal(pkg.dependencies.apify, `^3.7.2`)
     assert.equal(pkg.dependencies.crawlee, `^3.18.2`)
@@ -171,9 +168,9 @@ test(`actor generates a runnable distribution with its component parser`, async 
     const schema = JSON.parse(readFileSync(join(dist, `INPUT_SCHEMA.json`)))
     assert.equal(schema.properties.maxRequests.type, `number`)
     assert.equal(schema.properties.mode.default, `FULL`)
-    const columns = JSON.parse(readFileSync(join(dist, `.actor/actor.json`))).storages.dataset.views.overview.display.columns
-    assert.equal(columns.find(column => column.field === `currentPrice`).format, `number`)
-    assert.equal(columns.find(column => column.field === `components`).format, `array`)
+    const columns = JSON.parse(readFileSync(join(dist, `.actor/actor.json`))).storages.dataset.views.overview.display.properties
+    assert.equal(columns.currentPrice.format, `number`)
+    assert.equal(columns.components.format, `array`)
     execFileSync(process.execPath, [`--check`, join(dist, `main.js`)])
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

@@ -30,8 +30,10 @@ To rebuild all actors, run `npm run bundler:build`. It reads the actor list from
 the Git index and builds their working-tree contents, so untracked drafts are
 only built when requested explicitly with the single-actor command above.
 With the [Apify CLI](https://docs.apify.com/cli) installed, run
-`npm run bundler:validate-schemas` to validate the generated input and embedded
-dataset schemas locally. This command does not log in or deploy actors.
+`npm run bundler:validate-schemas` to validate input, output and dataset schemas
+locally. This command does not log in or deploy actors. Use
+[`assertDataset`](actors/test-support/dataset.cjs) in offline tests to check
+serialized rows against the generated schema.
 
 To debug a TypeScript entrypoint, open it in VS Code and select
 **Run current scraper (TS)**. Use Node.js 24: the launch config uses Node's

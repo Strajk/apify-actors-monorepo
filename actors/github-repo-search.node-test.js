@@ -1,3 +1,5 @@
+import { buildFixture } from './test-support/build.js'
+import assertDataset from './test-support/dataset.cjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createServer } from 'node:http'
@@ -38,6 +40,7 @@ test(`localhost REST integration: sorting, auth, pagination and fields`, async (
     assert.equal(requests[0].url.searchParams.get(`order`), `desc`)
     assert.equal(requests[1].url.searchParams.get(`page`), `2`)
     assert.equal(requests[0].auth, `Bearer test-token`)
+    assertDataset(`github-repo-search`, output.records)
     assert.equal(output.records[0].owner, `owner`)
     assert.equal(output.records[0].created_at, `2026-01-01T00:00:00Z`)
   } finally { await new Promise(resolve => server.close(resolve)) }
@@ -152,23 +155,14 @@ test(`storage failures propagate without marking data saved`, async () => {
 })
 
 test(`generated actor builds and runs offline; authentication failures stop the crawl`, async () => {
-  const { mkdtempSync, realpathSync, mkdirSync, cpSync, symlinkSync, writeFileSync, readFileSync, readdirSync, rmSync } = await import(`node:fs`)
+  const { mkdtempSync, realpathSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } = await import(`node:fs`)
   const { tmpdir } = await import(`node:os`)
-  const { resolve, join } = await import(`node:path`)
-  const { fileURLToPath } = await import(`node:url`)
-  const { execFileSync, spawnSync } = await import(`node:child_process`)
-  const root = fileURLToPath(new URL(`../`, import.meta.url))
+  const { join } = await import(`node:path`)
+  const { spawnSync } = await import(`node:child_process`)
   const dir = realpathSync(mkdtempSync(join(tmpdir(), `github-search-test-`)))
   try {
-    for (const folder of [`actors/_utils`, `packages/bundler/lib`]) mkdirSync(join(dir, folder), { recursive: true })
-    for (const file of [`actors/github-repo-search.ts`, `actors/_utils/github-search.js`, `actors/package.json`, `packages/bundler/index.js`, `packages/bundler/lib/deps.js`, `tsconfig.json`]) {
-      cpSync(resolve(root, file), join(dir, file))
-    }
-    for (const folder of [`actors`, `packages/bundler`]) symlinkSync(resolve(root, folder, `node_modules`), join(dir, folder, `node_modules`), `dir`)
-    execFileSync(process.execPath, [join(dir, `packages/bundler/index.js`), `--glob=${join(dir, `actors/github-repo-search.ts`)}`], { cwd: dir })
-    const dist = join(dir, `actors-dist/github-repo-search`)
+    const dist = buildFixture(dir, `github-repo-search`, [`github-search.js`])
     assert.deepEqual(JSON.parse(readFileSync(join(dist, `package.json`))).dependencies, { apify: `^3.7.2`, crawlee: `^3.18.2` })
-    symlinkSync(resolve(root, `actors/node_modules`), join(dist, `node_modules`), `dir`)
     const preload = join(dir, `mock-github.mjs`)
     writeFileSync(preload, `
       let calls = 0

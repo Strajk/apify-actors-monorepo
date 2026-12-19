@@ -4,11 +4,136 @@
   "title": "Bike shop deals banner monitor",
   "description": "Detects changes to selected bike-shop banners by comparing readable text, links and images with saved snapshots.",
   "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "Bike shop deals banner monitor",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
       "title": "Bike shop deals banner monitor",
       "description": "Detects changes to selected bike-shop banners by comparing readable text, links and images with saved snapshots.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "shop": {
+            "title": "Shop",
+            "type": "string",
+            "description": "Configured shop name."
+          },
+          "url": {
+            "title": "URL",
+            "type": "string",
+            "description": "Monitored page URL."
+          },
+          "selector": {
+            "title": "Selector",
+            "type": "string",
+            "description": "CSS selector used to locate banner regions."
+          },
+          "status": {
+            "title": "Status",
+            "type": "string",
+            "enum": [
+              "BASELINE",
+              "UNCHANGED",
+              "CHANGED"
+            ],
+            "description": "Comparison with the previous successful check for the same URL and selector."
+          },
+          "checkedAt": {
+            "title": "Checked at",
+            "type": "string",
+            "description": "Time of this check in UTC."
+          },
+          "previousCheckedAt": {
+            "title": "Previous checked at",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Time of the previous check, or null on a new baseline."
+          },
+          "previousHash": {
+            "title": "Previous hash",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Previous snapshot hash, or null on a new baseline."
+          },
+          "contentHash": {
+            "title": "Content hash",
+            "type": "string",
+            "description": "Hash of the current banner snapshot."
+          },
+          "snapshot": {
+            "title": "Snapshot",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Text",
+                  "type": "string"
+                },
+                "links": {
+                  "title": "Links",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "images": {
+                  "title": "Images",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "src": {
+                        "title": "Src",
+                        "type": "string"
+                      },
+                      "alt": {
+                        "title": "Alt",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "src",
+                      "alt"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "text",
+                "links",
+                "images"
+              ]
+            },
+            "description": "Text, links and images grouped by matching banner region."
+          }
+        },
+        "required": [
+          "shop",
+          "url",
+          "selector",
+          "status",
+          "checkedAt",
+          "previousCheckedAt",
+          "previousHash",
+          "contentHash",
+          "snapshot"
+        ]
+      },
       "views": {
         "overview": {
           "title": "Overview",
@@ -28,53 +153,44 @@
           },
           "display": {
             "component": "table",
-            "columns": [
-              {
+            "properties": {
+              "shop": {
                 "label": "Shop",
-                "field": "shop",
                 "format": "text"
               },
-              {
-                "label": "Url",
-                "field": "url",
+              "url": {
+                "label": "URL",
                 "format": "link"
               },
-              {
+              "selector": {
                 "label": "Selector",
-                "field": "selector",
                 "format": "text"
               },
-              {
+              "status": {
                 "label": "Status",
-                "field": "status",
                 "format": "text"
               },
-              {
-                "label": "Checked At",
-                "field": "checkedAt",
+              "checkedAt": {
+                "label": "Checked at",
                 "format": "text"
               },
-              {
-                "label": "Previous Checked At",
-                "field": "previousCheckedAt",
+              "previousCheckedAt": {
+                "label": "Previous checked at",
                 "format": "text"
               },
-              {
-                "label": "Previous Hash",
-                "field": "previousHash",
+              "previousHash": {
+                "label": "Previous hash",
                 "format": "text"
               },
-              {
-                "label": "Content Hash",
-                "field": "contentHash",
+              "contentHash": {
+                "label": "Content hash",
                 "format": "text"
               },
-              {
+              "snapshot": {
                 "label": "Snapshot",
-                "field": "snapshot",
                 "format": "array"
               }
-            ]
+            }
           }
         }
       }

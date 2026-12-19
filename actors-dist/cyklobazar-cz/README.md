@@ -20,13 +20,13 @@ Example how it looks in Feedly:
   
 Read more about RSS support on Apify in [blog post](https://blog.apify.com/how-to-turn-any-website-into-an-rss-feed-a8f9f216e1b0/) by our one and only CTO Mara Trunkat
 
-## Output example
+## Dataset fields
 
-* **title** `string` e.g. *Canyon Strive CF 2018 [3999€]*
-* **price** `number`
-* **priceCurrency** `string`
+* **title** `string` (e.g. `Canyon Strive CF 2018 [3999€]`)
+* **price** `number | null`
+* **priceCurrency** `string | null`
 * **priceRaw** `string`
-* **description** `string` e.g. *Amazing bike for amazing you! [@Brno #Canyon ~Pablo_Perez]*
-* **link** `string` e.g. *https://www.cyklobazar.cz/inzerat/123456/*
-* **guid** `string` e.g. *123456*
-* **pubDate** `string` e.g. *2022-06-22T14:36:00*
+* **description** `string` (e.g. `Carbon frame, size M [@Brno #Canyon]`)
+* **link** `string` (e.g. `https://www.cyklobazar.cz/inzerat/123456/`)
+* **guid** `string` (e.g. `123456`)
+* **pubDate** `string` (e.g. `2022-06-22T14:36:00`)

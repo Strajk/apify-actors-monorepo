@@ -4,11 +4,104 @@
   "title": "CSFD (csfd.cz) charts scraper",
   "description": "Scrapes movie metadata from the ČSFD best-films chart.",
   "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "CSFD (csfd.cz) charts scraper",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
       "title": "CSFD (csfd.cz) charts scraper",
       "description": "Scrapes movie metadata from the ČSFD best-films chart.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "title": "Image",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Poster image URL."
+          },
+          "url": {
+            "title": "URL",
+            "type": "string",
+            "description": "Film page URL."
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "Film title."
+          },
+          "year": {
+            "title": "Year",
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Release year."
+          },
+          "ratingValue": {
+            "title": "Rating value",
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Aggregate rating reported by ČSFD."
+          },
+          "ratingCount": {
+            "title": "Rating count",
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Number of ratings."
+          },
+          "duration": {
+            "title": "Duration",
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Running time in minutes."
+          },
+          "directors": {
+            "title": "Directors",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Director names."
+          },
+          "actors": {
+            "title": "Actors",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Cast names."
+          }
+        },
+        "required": [
+          "image",
+          "url",
+          "name",
+          "year",
+          "ratingValue",
+          "ratingCount",
+          "duration",
+          "directors",
+          "actors"
+        ]
+      },
       "views": {
         "overview": {
           "title": "Overview",
@@ -28,53 +121,44 @@
           },
           "display": {
             "component": "table",
-            "columns": [
-              {
+            "properties": {
+              "image": {
                 "label": "Image",
-                "field": "image",
                 "format": "image"
               },
-              {
-                "label": "Url",
-                "field": "url",
+              "url": {
+                "label": "URL",
                 "format": "link"
               },
-              {
+              "name": {
                 "label": "Name",
-                "field": "name",
                 "format": "text"
               },
-              {
+              "year": {
                 "label": "Year",
-                "field": "year",
                 "format": "number"
               },
-              {
-                "label": "Rating Value",
-                "field": "ratingValue",
+              "ratingValue": {
+                "label": "Rating value",
                 "format": "number"
               },
-              {
-                "label": "Rating Count",
-                "field": "ratingCount",
+              "ratingCount": {
+                "label": "Rating count",
                 "format": "number"
               },
-              {
+              "duration": {
                 "label": "Duration",
-                "field": "duration",
                 "format": "number"
               },
-              {
+              "directors": {
                 "label": "Directors",
-                "field": "directors",
                 "format": "array"
               },
-              {
+              "actors": {
                 "label": "Actors",
-                "field": "actors",
                 "format": "array"
               }
-            ]
+            }
           }
         }
       }

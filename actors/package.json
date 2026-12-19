@@ -21,5 +21,8 @@
     "test:csfd": "node --test csfd.node-test.js",
     "test:smart-content": "node --test website-content-crawler-smart.node-test.js",
     "test:bike-deals": "node --test bike-deals-monitor.node-test.js"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0"
   }
 }

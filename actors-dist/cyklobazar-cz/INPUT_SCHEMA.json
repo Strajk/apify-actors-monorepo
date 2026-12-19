@@ -5,13 +5,13 @@
   "schemaVersion": 1,
   "properties": {
     "urls": {
-      "title": "Urls",
+      "title": "URLs",
       "description": "",
       "type": "array",
       "editor": "requestListSources",
       "prefill": [
         {
-          "url": "https://www.cyklobazar.cz/u/moMPoDQ53Gmv0/jiri-vitek"
+          "url": "https://www.cyklobazar.cz/vsechny-kategorie?q=canyon%20strive"
         }
       ]
     },
@@ -19,7 +19,7 @@
       "sectionCaption": "Advanced",
       "sectionDescription": "Advanced options, use only if you know what you're doing.",
       "title": "Use in-memory request queue instead of the native one",
-      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "description": "An in-memory queue can reduce costs. Queued requests are lost if the run restarts.",
       "type": "boolean",
       "default": false,
       "editor": "checkbox"

@@ -3,5 +3,39 @@
   "name": "99spokes-99spokes-com-scraper",
   "title": "99spokes (99spokes.com) scraper",
   "description": "Export bikes using the official 99 Spokes API. Requires your own API token.",
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "99spokes (99spokes.com) scraper",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "99spokes (99spokes.com) scraper",
+      "description": "Export bikes using the official 99 Spokes API. Requires your own API token.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "string",
+            "description": "Bike ID from 99 Spokes. The rest of the upstream bike record is preserved.",
+            "example": "canyon-grizl-cf-sl-8-2022"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      },
+      "views": {}
+    }
+  }
 }

@@ -4,11 +4,99 @@
   "title": "Smart website content crawler",
   "description": "Extracts readable article or main-page text from supplied URLs, with bounded same-origin link discovery.",
   "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "Smart website content crawler",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
       "title": "Smart website content crawler",
       "description": "Extracts readable article or main-page text from supplied URLs, with bounded same-origin link discovery.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "title": "URL",
+            "type": "string",
+            "description": "Fetched page URL."
+          },
+          "canonicalUrl": {
+            "title": "Canonical URL",
+            "type": "string",
+            "description": "Same-origin canonical URL used for deduplication."
+          },
+          "title": {
+            "title": "Title",
+            "type": "string",
+            "description": "Article or page title."
+          },
+          "text": {
+            "title": "Text",
+            "type": "string",
+            "description": "Extracted plain text."
+          },
+          "description": {
+            "title": "Description",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Article summary or page description."
+          },
+          "author": {
+            "title": "Author",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Article author."
+          },
+          "published": {
+            "title": "Published",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Publication date reported by the page."
+          },
+          "image": {
+            "title": "Image",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Article or social preview image."
+          },
+          "method": {
+            "title": "Method",
+            "type": "string",
+            "enum": [
+              "article",
+              "fallback"
+            ],
+            "description": "Whether text came from article extraction or the page fallback."
+          }
+        },
+        "required": [
+          "url",
+          "canonicalUrl",
+          "title",
+          "text",
+          "description",
+          "author",
+          "published",
+          "image",
+          "method"
+        ]
+      },
       "views": {
         "overview": {
           "title": "Overview",
@@ -28,53 +116,44 @@
           },
           "display": {
             "component": "table",
-            "columns": [
-              {
-                "label": "Url",
-                "field": "url",
+            "properties": {
+              "url": {
+                "label": "URL",
                 "format": "link"
               },
-              {
-                "label": "Canonical Url",
-                "field": "canonicalUrl",
+              "canonicalUrl": {
+                "label": "Canonical URL",
                 "format": "link"
               },
-              {
+              "title": {
                 "label": "Title",
-                "field": "title",
                 "format": "text"
               },
-              {
+              "text": {
                 "label": "Text",
-                "field": "text",
                 "format": "text"
               },
-              {
+              "description": {
                 "label": "Description",
-                "field": "description",
                 "format": "text"
               },
-              {
+              "author": {
                 "label": "Author",
-                "field": "author",
                 "format": "text"
               },
-              {
+              "published": {
                 "label": "Published",
-                "field": "published",
                 "format": "text"
               },
-              {
+              "image": {
                 "label": "Image",
-                "field": "image",
                 "format": "image"
               },
-              {
+              "method": {
                 "label": "Method",
-                "field": "method",
                 "format": "text"
               }
-            ]
+            }
           }
         }
       }

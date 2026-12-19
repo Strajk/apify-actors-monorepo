@@ -18,22 +18,34 @@ import { log } from "crawlee"
 import { createSmartCrawler, validateSmartInput } from "./_utils/smart-content.js"
 
 type Input = {
+  /** HTTP or HTTPS pages to start from. Crawling stays on the supplied origins. @label Start URLs */
   urls: string[],
+  /** Maximum number of pages to request. Defaults to 50. */
   maxRequests?: number,
+  /** Set to zero for only the supplied pages. The default follows links one level deep. */
   maxDepth?: number,
   debug?: boolean,
 }
 
 type Output = {
+  /** Fetched page URL. */
   url: string,
+  /** Same-origin canonical URL used for deduplication. */
   canonicalUrl: string,
+  /** Article or page title. */
   title: string,
+  /** Extracted plain text. */
   text: string,
+  /** Article summary or page description. */
   description: string | null,
+  /** Article author. */
   author: string | null,
+  /** Publication date reported by the page. */
   published: string | null,
+  /** Article or social preview image. */
   image: string | null,
-  method: string,
+  /** Whether text came from article extraction or the page fallback. */
+  method: `article` | `fallback`,
 }
 
 void Actor.main(async () => {

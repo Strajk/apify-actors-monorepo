@@ -4,11 +4,84 @@
   "title": "Bike24 (bike24.de) scraper",
   "description": "Scrapes products titles, prices, images and availability. Does NOT scrape product details.",
   "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "Bike24 (bike24.de) scraper",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
       "title": "Bike24 (bike24.de) scraper",
       "description": "Scrapes products titles, prices, images and availability. Does NOT scrape product details.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "pid": {
+            "title": "Product ID",
+            "type": "string",
+            "description": "Product ID as displayed by the shop.",
+            "example": "16678"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "Product name.",
+            "example": "100% R-Core DH Short"
+          },
+          "url": {
+            "title": "URL",
+            "type": "string",
+            "description": "Product page URL.",
+            "example": "https://www.bike24.com/p2371667.html"
+          },
+          "img": {
+            "title": "Image",
+            "type": "string",
+            "description": "Product image URL.",
+            "example": "https://images.bike24.net/i/bike24/products/2371/2371667_1.jpg"
+          },
+          "inStock": {
+            "title": "In stock",
+            "type": "boolean",
+            "description": "Whether the product is available to order.",
+            "example": true
+          },
+          "currentPrice": {
+            "title": "Current price",
+            "type": "number",
+            "description": "Current price including tax.",
+            "example": 19.95
+          },
+          "originalPrice": {
+            "title": "Original price",
+            "type": "number",
+            "description": "Previous price including tax, or the current price if no discount is shown.",
+            "example": 39.95
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string",
+            "description": "Currency code for both prices.",
+            "example": "EUR"
+          }
+        },
+        "required": [
+          "pid",
+          "name",
+          "url",
+          "inStock",
+          "currentPrice",
+          "originalPrice",
+          "currency"
+        ]
+      },
       "views": {
         "overview": {
           "title": "Overview",
@@ -27,48 +100,40 @@
           },
           "display": {
             "component": "table",
-            "columns": [
-              {
-                "label": "Pid",
-                "field": "pid",
+            "properties": {
+              "pid": {
+                "label": "Product ID",
                 "format": "text"
               },
-              {
+              "name": {
                 "label": "Name",
-                "field": "name",
                 "format": "text"
               },
-              {
-                "label": "Url",
-                "field": "url",
+              "url": {
+                "label": "URL",
                 "format": "link"
               },
-              {
-                "label": "Img",
-                "field": "img",
+              "img": {
+                "label": "Image",
                 "format": "image"
               },
-              {
-                "label": "In Stock",
-                "field": "inStock",
+              "inStock": {
+                "label": "In stock",
                 "format": "boolean"
               },
-              {
-                "label": "Current Price",
-                "field": "currentPrice",
+              "currentPrice": {
+                "label": "Current price",
                 "format": "number"
               },
-              {
-                "label": "Original Price",
-                "field": "originalPrice",
+              "originalPrice": {
+                "label": "Original price",
                 "format": "number"
               },
-              {
+              "currency": {
                 "label": "Currency",
-                "field": "currency",
                 "format": "text"
               }
-            ]
+            }
           }
         }
       }

@@ -1,3 +1,5 @@
+import { buildFixture } from './test-support/build.js'
+import assertDataset from './test-support/dataset.cjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
@@ -62,6 +64,7 @@ test(`same-origin bounded crawl follows links, respects robots and canonical ded
   assert.ok(paths.includes(`/robots.txt`))
   assert.ok(paths.includes(`/story`))
   for (const skipped of [`/blocked`, `/file.pdf`, `/too-deep`]) assert.ok(!paths.includes(skipped), skipped)
+  assertDataset(`website-content-crawler-smart`, saved)
   assert.equal(new Set(saved.map(item => item.canonicalUrl)).size, 2)
 })
 
@@ -87,25 +90,18 @@ test(`failed access propagates, with no fallback requests`, async () => {
 })
 
 test(`distribution builds and includes the modern extractor version`, async () => {
-  const { mkdtempSync, realpathSync, mkdirSync, cpSync, symlinkSync, readFileSync, writeFileSync, readdirSync, rmSync } = await import(`node:fs`)
+  const { mkdtempSync, realpathSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } = await import(`node:fs`)
   const { tmpdir } = await import(`node:os`)
-  const { resolve, join } = await import(`node:path`)
-  const { fileURLToPath } = await import(`node:url`)
+  const { join } = await import(`node:path`)
   const { execFileSync, spawn } = await import(`node:child_process`)
-  const root = fileURLToPath(new URL(`../`, import.meta.url))
   const dir = realpathSync(mkdtempSync(join(tmpdir(), `smart-build-test-`)))
   try {
-    for (const folder of [`actors/_utils`, `packages/bundler/lib`]) mkdirSync(join(dir, folder), { recursive: true })
-    for (const file of [`actors/website-content-crawler-smart.ts`, `actors/_utils/smart-content.js`, `actors/package.json`, `packages/bundler/index.js`, `packages/bundler/lib/deps.js`]) cpSync(resolve(root, file), join(dir, file))
-    for (const folder of [`actors`, `packages/bundler`]) symlinkSync(resolve(root, folder, `node_modules`), join(dir, folder, `node_modules`), `dir`)
-    execFileSync(process.execPath, [join(dir, `packages/bundler/index.js`), `--glob=${join(dir, `actors/website-content-crawler-smart.ts`)}`], { cwd: dir })
-    const dist = join(dir, `actors-dist/website-content-crawler-smart`)
+    const dist = buildFixture(dir, `website-content-crawler-smart`, [`smart-content.js`])
     const dependencies = JSON.parse(readFileSync(join(dist, `package.json`))).dependencies
     assert.equal(dependencies[`@extractus/article-extractor`], `^9.0.1`)
     assert.equal(dependencies.apify, `^3.7.2`)
     assert.equal(dependencies.crawlee, `^3.18.2`)
     execFileSync(process.execPath, [`--check`, join(dist, `main.js`)])
-    symlinkSync(resolve(root, `actors/node_modules`), join(dist, `node_modules`), `dir`)
     await server((req, res) => {
       if (req.url === `/robots.txt`) return res.end(`User-agent: *\nAllow: /`)
       res.setHeader(`Content-Type`, `text/html`); res.end(article())

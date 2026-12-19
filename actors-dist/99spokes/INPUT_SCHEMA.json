@@ -5,21 +5,21 @@
   "schemaVersion": 1,
   "properties": {
     "token": {
-      "title": "Token",
-      "description": "",
+      "title": "API token",
+      "description": "Use your own 99 Spokes API token.",
       "type": "string",
       "editor": "textfield",
       "isSecret": true
     },
     "makers": {
       "title": "Makers",
-      "description": "",
+      "description": "Maker IDs to export in LIVE mode. Defaults to canyon.",
       "type": "array",
       "editor": "stringList"
     },
     "mode": {
       "title": "Mode",
-      "description": "",
+      "description": "TEST fetches three sample bikes. LIVE fetches every page for the selected makers.",
       "type": "string",
       "editor": "select",
       "enum": [
@@ -38,7 +38,7 @@
       "sectionCaption": "Advanced",
       "sectionDescription": "Advanced options, use only if you know what you're doing.",
       "title": "Use in-memory request queue instead of the native one",
-      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "description": "An in-memory queue can reduce costs. Queued requests are lost if the run restarts.",
       "type": "boolean",
       "default": false,
       "editor": "checkbox"

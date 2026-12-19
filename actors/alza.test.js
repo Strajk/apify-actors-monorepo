@@ -1,3 +1,4 @@
+const assertDataset = require(`./test-support/dataset.cjs`)
 const fs = require(`node:fs`)
 const path = require(`node:path`)
 const vm = require(`node:vm`)
@@ -51,6 +52,7 @@ test(`API listing saves priced products, queues 25-item pages and deduplicates o
   const json = fixture()
   await a.run(json)
   const products = a.save.mock.calls[0][0]
+  assertDataset(`alza`, products)
   expect(products.find(p => p.pid === `13436021`)).toMatchObject({ currentPrice: 8990, originalPrice: 10990, currency: `CZK` })
   expect(products.find(p => p.pid === `13105563`).currentPrice).toBe(36117)
   expect(products.every(p => p.currentPrice > 0 && p.name && p.url)).toBe(true)

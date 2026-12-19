@@ -30,7 +30,7 @@ import { CheerioCrawler } from "crawlee"
 
 type Input = {
   // Keep the prefilled QA crawl small enough to finish within five minutes.
-  urls: { url: string }[], // e.g. https://www.cyklobazar.cz/u/moMPoDQ53Gmv0/jiri-vitek
+  urls: { url: string }[], // e.g. https://www.cyklobazar.cz/vsechny-kategorie?q=canyon%20strive
 };
 
 type Output = {
@@ -38,7 +38,7 @@ type Output = {
   price: number | null, // Numeric amount; null for unknown or ambiguous prices
   priceCurrency: string | null, // CZK or EUR; null when unknown
   priceRaw: string, // Original price text
-  description: string, // e.g. Amazing bike for amazing you! [@Brno #Canyon ~Pablo_Perez]
+  description: string, // e.g. Carbon frame, size M [@Brno #Canyon]
   link: string, // e.g. https://www.cyklobazar.cz/inzerat/123456/
   guid: string, // e.g. 123456
   pubDate: string, // e.g. 2022-06-22T14:36:00
@@ -49,7 +49,7 @@ const BASE_URL = `https://www.cyklobazar.cz`
 Actor.main(async () => {
   const input = await Actor.getInput() as Input
   const {
-    urls = [{ url: `https://www.cyklobazar.cz/u/moMPoDQ53Gmv0/jiri-vitek` }],
+    urls = [{ url: `https://www.cyklobazar.cz/vsechny-kategorie?q=canyon%20strive` }],
   } = input ?? {}
 
   /* Validate input before opening storage or making requests. */

@@ -26,23 +26,37 @@ enum MODE {
 }
 
 type Input = {
+  /** FULL discovers categories. TEST_LIST crawls category pages. TEST_ITEM crawls only supplied product URLs. */
   mode?: MODE,
+  /** Canyon locale homepage, including the final slash. Defaults to https://www.canyon.com/en-cz/. */
   baseUrl?: string,
+  /** Use category URLs for listing runs or product URLs for TEST_ITEM. All URLs must match the selected locale. */
   urls?: string[],
   debug?: boolean,
+  /** Maximum number of requests. Defaults to 1,000. */
   maxRequests?: number,
 }
 
 type Output = {
+  /** Product ID as displayed by the shop. */
   pid: string,
+  /** Product name. */
   name: string,
+  /** First word of the product name. */
   family: string,
+  /** Product page URL. */
   url: string,
+  /** Product image URL. */
   img: string | null,
+  /** Displayed sale price, falling back to the lowest offer. */
   currentPrice: number | null,
+  /** Original price before discounts, when available. */
   originalPrice: number | null,
+  /** Currency code for both prices. */
   currency: string | null,
+  /** Whether any offer is in stock, or null if availability is unknown. */
   inStock: boolean | null,
+  /** Component labels, values and detail lines in page order. */
   components: { name: string, value: string, details: string[] }[],
 }
 

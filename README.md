@@ -19,7 +19,7 @@ or [Public release](PUBLIC_RELEASE.md) before publishing the repository.
 ## Actor sources
 
 The bundler reads metadata from a leading JSDoc comment and uses the TypeScript
-`Input` and `Output` types to generate the input schema and dataset view.
+`Input` and `Output` types to generate Apify schemas.
 A sibling PNG is optional. For credentials, import the `SecretString` type from
 [`actors/_utils/types.ts`](actors/_utils/types.ts) and use it in `Input` to mark
 the field as secret in Apify. This doesn't protect plaintext local input files.
@@ -30,6 +30,11 @@ or `@dockerfileTemplate: Puppeteer` in the entrypoint when a browser image is ne
 An exact `playwright` version in `actors/package.json` selects the Firefox image
 tag for that release when using the Playwright template.
 
+Use JSDoc on an input or output property for its description. Append
+`@label Listing URLs` to override the automatic label. In the actor header,
+`@readme: |` preserves Markdown line breaks while `@readme: >` adds a hard
+break after each line.
+
 ```ts
 /**
  * @title: URL echo
@@ -38,17 +43,50 @@ tag for that release when using the Playwright template.
 import { Actor } from "apify"
 
 type Input = { url: string }
-type Output = { url: string }
+type Output = {
+  /** URL submitted by the caller. */
+  url: string, // e.g. https://example.com
+}
 
 void Actor.main(async () => {
   const { url } = (await Actor.getInput<Input>()) ?? {}
   if (!url) throw new Error("Provide an input URL")
-  await Actor.pushData({ url })
+  const row: Output = { url }
+  await Actor.pushData(row)
 })
 ```
 
 For a real crawler, see [Canyon](actors/canyon-com.ts) and its
 [shared crawler helper](actors/_utils/canyon.js).
+
+### Dataset output
+
+Declare `type Output` for **one row** of the default dataset, even when pushing
+batches. The bundler generates a [results link](https://docs.apify.com/actors/development/actor-definition/output-schema),
+the [dataset fields](https://docs.apify.com/storage/dataset-schema) used by Apify MCP,
+the Console overview and the README field list. A field's JSDoc supplies its
+description. A trailing `// e.g.` supplies a typed example.
+
+Apify [validates writes](https://docs.apify.com/storage/dataset-schema/validation)
+and can reject a whole batch for one invalid row. Use `price: number | null`
+when the key is always present and `price?: number` when it can be absent.
+The bundler supports primitives, string choices, arrays, nested objects and
+local type aliases. Unsupported types fail the build with the field path.
+
+For pass-through records, declare known fields and add `[key: string]: unknown`
+as in [99 Spokes](actors/99spokes.ts). This keeps the default view unfiltered.
+Omit `Output` for an actor without results to emit an empty output schema.
+
+To keep the Console table short, list columns in the actor header with
+`@overview: listing, price, priceCurrency, pubDate, link`. The order controls
+the table, and **All fields** keeps the complete row. Use a field comment
+such as `/** Time of publication. @label Published @format date */` to set the
+display format without changing the JSON type. See
+[Cyklobazar](actors/cyklobazar-cz.ts) for a complete example.
+
+For a file saved with `Actor.setValue('feed.xml', ...)` in the default key-value
+store, add `@outputFile.feed: feed.xml RSS feed` to the header. The run's
+`output.feed` then links to that record alongside the dataset.
 
 ## License
 

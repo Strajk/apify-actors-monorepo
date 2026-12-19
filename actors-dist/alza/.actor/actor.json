@@ -4,11 +4,86 @@
   "title": "Alza (alza.cz/sk) scraper",
   "description": "Scrapes Alza products, prices, images and availability through the mobile app API.",
   "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "Alza (alza.cz/sk) scraper",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
       "title": "Alza (alza.cz/sk) scraper",
       "description": "Scrapes Alza products, prices, images and availability through the mobile app API.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "pid": {
+            "title": "Product ID",
+            "type": "string",
+            "description": "Product ID as displayed by the shop."
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "Product name."
+          },
+          "url": {
+            "title": "URL",
+            "type": "string",
+            "description": "Product page URL."
+          },
+          "img": {
+            "title": "Image",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Product image URL."
+          },
+          "inStock": {
+            "title": "In stock",
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether the listing indicates stock, or null if availability is missing."
+          },
+          "currentPrice": {
+            "title": "Current price",
+            "type": "number",
+            "description": "Displayed price after any lower public coupon price is applied."
+          },
+          "originalPrice": {
+            "title": "Original price",
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Higher comparison price, or null if no discount is shown."
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string",
+            "description": "Currency code for both prices."
+          }
+        },
+        "required": [
+          "pid",
+          "name",
+          "url",
+          "img",
+          "inStock",
+          "currentPrice",
+          "originalPrice",
+          "currency"
+        ]
+      },
       "views": {
         "overview": {
           "title": "Overview",
@@ -27,48 +102,40 @@
           },
           "display": {
             "component": "table",
-            "columns": [
-              {
-                "label": "Pid",
-                "field": "pid",
+            "properties": {
+              "pid": {
+                "label": "Product ID",
                 "format": "text"
               },
-              {
+              "name": {
                 "label": "Name",
-                "field": "name",
                 "format": "text"
               },
-              {
-                "label": "Url",
-                "field": "url",
+              "url": {
+                "label": "URL",
                 "format": "link"
               },
-              {
-                "label": "Img",
-                "field": "img",
+              "img": {
+                "label": "Image",
                 "format": "image"
               },
-              {
-                "label": "In Stock",
-                "field": "inStock",
+              "inStock": {
+                "label": "In stock",
                 "format": "boolean"
               },
-              {
-                "label": "Current Price",
-                "field": "currentPrice",
+              "currentPrice": {
+                "label": "Current price",
                 "format": "number"
               },
-              {
-                "label": "Original Price",
-                "field": "originalPrice",
+              "originalPrice": {
+                "label": "Original price",
                 "format": "number"
               },
-              {
+              "currency": {
                 "label": "Currency",
-                "field": "currency",
                 "format": "text"
               }
-            ]
+            }
           }
         }
       }

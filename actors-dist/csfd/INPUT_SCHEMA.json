@@ -6,7 +6,7 @@
   "properties": {
     "mode": {
       "title": "Mode",
-      "description": "",
+      "description": "TEST visits up to four chart pages and five films per page. FULL follows every chart page.",
       "type": "string",
       "editor": "select",
       "default": "TEST",
@@ -31,7 +31,7 @@
       "sectionCaption": "Advanced",
       "sectionDescription": "Advanced options, use only if you know what you're doing.",
       "title": "Use in-memory request queue instead of the native one",
-      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "description": "An in-memory queue can reduce costs. Queued requests are lost if the run restarts.",
       "type": "boolean",
       "default": false,
       "editor": "checkbox"

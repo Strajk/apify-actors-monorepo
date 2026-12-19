@@ -7,22 +7,22 @@ More than 1,000 matches at one star count can still be truncated; warnings and S
 GitHub's incomplete_results flag also marks the search incomplete.  
 Supply a GitHub token for higher rate limits. Authentication and permission failures stop the run.
 
-## Output example
+## Dataset fields
 
-* **id** `number`
-* **owner** `string`
-* **name** `string`
-* **url** `string`
-* **fork** `boolean`
-* **description** `string`
-* **homepage** `string`
-* **size** `number`
-* **stars** `number`
-* **open_issues** `number`
-* **forks** `number`
-* **language** `string`
-* **archived** `boolean`
-* **disabled** `boolean`
-* **created_at** `string`
-* **updated_at** `string`
-* **pushed_at** `string`
+* **id** `number` — Numeric GitHub repository ID.
+* **owner** `string` — Login of the owning account or organization.
+* **name** `string` — Repository name without the owner.
+* **url** `string` — Repository page URL.
+* **fork** `boolean` (optional) — Whether the repository is a fork.
+* **description** `string | null` (optional) — Repository description.
+* **homepage** `string | null` (optional) — Project homepage URL.
+* **size** `number` (optional) — Repository size in KiB.
+* **stars** `number` — Number of stargazers.
+* **open_issues** `number` (optional) — Open issues and pull requests combined.
+* **forks** `number` (optional) — Number of forks.
+* **language** `string | null` (optional) — Primary programming language.
+* **archived** `boolean` (optional) — Whether the owner archived the repository.
+* **disabled** `boolean` (optional) — Whether GitHub disabled the repository.
+* **created_at** `string` (optional) — Repository creation time.
+* **updated_at** `string` (optional) — Last repository update time.
+* **pushed_at** `string | null` (optional) — Time of the most recent push.

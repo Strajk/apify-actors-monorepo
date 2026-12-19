@@ -1,26 +1,13 @@
-/*
-Beware:
-- following code is very opinionated
-- it's meant for personal use, it's open-sourced for educational purposes
-- it's still in experimental phase, so hacky&extensible is more important than clean&readable
-
-Notes:
-- It's slower than expected, I'm probably doing something wrong
-- It's not tested per se, but I'm storing the output in git so that's basically snapshot testing
-*/
-
-/* eslint-disable no-debugger */
 const path = require(`path`)
 const fs = require(`fs`)
 const inspector = require(`inspector`)
 const fastGlob = require(`fast-glob`)
 const swc = require(`@swc/core`)
-const { Visitor } = require(`@swc/core/Visitor.js`)
-const { capitalize } = require(`lodash`)
+const { fieldDocs } = require(`./lib/field-docs`)
 const { toSafeName } = require(`@apify-actors-monorepo/shared/utils.cjs`)
 const deps = require(`./lib/deps`)
+const { collectOutput, outputManifest, stringChoices } = require(`./lib/output-schema`)
 const argv = require(`minimist`)(process.argv.slice(2))
-// const { CallExpression, Expression, transformSync } = require("@swc/core");
 
 // Handle input/args
 // ===
@@ -37,166 +24,59 @@ if (!argv.file && !glob) {
 
 const actorHeader = /^\s*\/\*\*\r?\n([\s\S]*?)\*\//
 
-// Visitor is "custom SWC plugin"
-class ActorVisitor extends Visitor {
-  constructor (collector, rawFile) {
-    super()
-    this._collector = collector
-    this._rawFile = rawFile // there probably is a better way, but I was unable to access comments in SWC context
-  }
-
-  visitProgram (node) {
-    const header = this._rawFile.match(actorHeader)
-    const frontmatterLines = header ? header[1].split(/\r?\n/).slice(0, -1) : []
-    const frontmatter = frontmatterLines.reduce((acc, line, lineI) => {
-      const regex = /^ \* @([\w\d.]+): (.+)$/ // ` * @actor.name: Instagram scraper`
-      const match = line.match(regex)
-      if (match) {
-        const prop = match[1]
-        let val = match[2]
-        // multiline support TODO: Standardize
-        if (val === `>`) {
-          const multilineEnd = frontmatterLines
-            .slice(lineI + 1) // start at the following line
-            .findIndex(line => line.startsWith(` * @`) || line.startsWith(` * */`)) // either next property or JSDoc end
-          const multilineLines = frontmatterLines.slice(lineI + 1, multilineEnd === -1 ? undefined : lineI + multilineEnd + 1)
-          // ' *   '.length === 5
-          const multiline = multilineLines.map(line => line.slice(5)).join(`  \n`) // double space at the end to prevent markdown merging lines
-          val = multiline
-        }
-        // boolean conversion
-        if (val === `true` || val === `false`) val = val === `true`
-        acc[prop] = val
+function readHeader (source, title) {
+  const header = { title, version: `0.1`, buildTag: `latest`, env: null }
+  const lines = source.match(actorHeader)?.[1].split(/\r?\n/).slice(0, -1) ?? []
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].match(/^ \* @([\w.]+): (.+)$/)
+    if (!match) continue
+    const [, key, value] = match
+    if (value === `>` || value === `|`) {
+      const body = []
+      while (i + 1 < lines.length && !lines[i + 1].startsWith(` * @`)) {
+        body.push(lines[++i].slice(5))
       }
-      return acc
-    }, {})
-    // { "title": "Instagram scraper", "dockerfile": "FROM node:latest" }
-    frontmatter.title ||= this._collector.title
-    if (!frontmatter.name) frontmatter.name = toSafeName(frontmatter.title)
-    if (!frontmatter.version) frontmatter.version = `0.1` // double check what is the lowest version for Apify
-    if (!frontmatter.buildTag) frontmatter.buildTag = `latest` // double check what exactly is a logic behind this
-    if (!frontmatter.env) frontmatter.env = null // double check parsing env if present
-
-    // Shove it to the collector
-    Object.assign(this._collector, frontmatter) // TODO: Maybe assign to collector.frontmatter
-    // console.log(`[ActorVisitor] frontmatter`, JSON.stringify(frontmatter, null, 2))
-    return super.visitProgram(node)
-  }
-
-  visitIdentifier (node) {
-    return node
-  }
-
-  visitTsEnumDeclaration (node) {
-    const id = node.id.value // MODE, LABEL, ...
-    const memberTypes = node.members.map(member => member.init.type) // "StringLiteral"
-    // if not all member types == StringLiteral
-    if (!memberTypes.every(type => type === `StringLiteral` || type === `TemplateLiteral`)) {
-      console.log(`[ActorVisitor] tsEnumDeclaration: ${id} has non-string member types`)
-      return
+      header[key] = body.join(value === `|` ? `\n` : `  \n`)
+    } else if (value === `true` || value === `false`) {
+      header[key] = value === `true`
+    } else {
+      header[key] = value
     }
-    const members = node.members.map(x => {
-      const value =
-          x.init.value ??
-          x.init.quasis[`0`].cooked
-      const { title } = extractSmartComments(this._rawFile, x.span.end)
-      return { value, title }
-    },
-    ) // [ { value: "FULL", value: "TEST", value: "SINGLE" } ]
-    this._collector[id] = members // Better ENUM
-    return super.visitTsEnumDeclaration(node)
   }
+  header.name ||= toSafeName(header.title)
+  return header
+}
 
-  // type Input = {
-  //   mode: MODE,
-  //   debug: boolean,
-  visitTsTypeAliasDeclaration (node) {
-    const name = node.id.value // *Input*, *Output*, Category, ...
-    if ([`Input`, `Output`].includes(name)) { // special treatment, inspect and "collect" definition
-      const def = node.typeAnnotation.members.reduce((acc, curMember) => {
-        const keyVal = curMember.key.value
-        const optional = curMember.optional || curMember.key.optional
-        let typeAnnotation = curMember.typeAnnotation.typeAnnotation
-        // Examples follow the full declaration, not the first member of a union.
-        let { example } = extractSmartComments(this._rawFile, typeAnnotation.span.end)
-        if (typeAnnotation.type === `TsUnionType`) {
-          const nonNull = typeAnnotation.types.filter(member => member.kind !== `null` && member.kind !== `undefined`)
-          if (nonNull.length === 1) typeAnnotation = nonNull[0]
-        }
-        const type = typeAnnotation.type
-        let kindNative = typeAnnotation.kind
-        let choices
-        if (example) example = coerceStringToValue(example)
+function collectTypes (source) {
+  const types = new Map()
+  const program = swc.parseSync(source, { syntax: `typescript` })
+  for (const statement of program.body) {
+    const node = statement.declaration ?? statement
+    if (node.type === `TsTypeAliasDeclaration`) types.set(node.id.value, node.typeAnnotation)
+    if (node.type === `TsEnumDeclaration`) types.set(node.id.value, node)
+  }
+  return types
+}
 
-        // TODO: Nicer
-        if (!kindNative) {
-          if (type === `TsTypeLiteral` || (type === `TsTypeReference` && typeAnnotation.typeName.value === `Record`)) {
-            kindNative = `object`
-          } else if (type === `TsArrayType`) {
-            // URL-object arrays need the request-list editor; string URL arrays keep stringList.
-            kindNative = keyVal === `urls` && typeAnnotation.elemType.type === `TsTypeLiteral`
-              && typeAnnotation.elemType.members.some(member => member.key?.value === `url`)
-              ? `array` : `TsArrayType`
-          } else if (type === `TsTupleType`) {
-            kindNative = `array`
-          } else if (type === `TsUnionType` && typeAnnotation.types.every(member => member.type === `TsLiteralType`)) {
-            kindNative = `string`
-            if (name === `Input`) {
-              const values = typeAnnotation.types.map(({ literal }) => {
-                if (literal.type === `StringLiteral`) return literal.value
-                if (literal.type === `TemplateLiteral` && !literal.types.length) return literal.quasis[0].cooked
-              })
-              if (values.every(value => typeof value === `string`)) choices = [...new Set(values)]
-            }
-          } else {
-            const ref = typeAnnotation.typeName?.value
-            if (name === `Input` && ref === `SecretString`) kindNative = ref
-            else if (ref) kindNative = this._collector[ref]
-          }
-        }
-        acc[keyVal] = {
-          kind: kindNative,
-          optional,
-          example, //
-          choices,
-        }
-        return acc
-      }, {}) // {"mode":{"kind":"string","optional":false},"debug":{"kind":"boolean","optional":false}}
-      this._collector[name] = def
-      // console.log(`[ActorVisitor] Type alias "${name}"`)
+function collectInput (types, bytes) {
+  const input = types.get(`Input`)
+  if (input && input.type !== `TsTypeLiteral`) throw new Error(`[Bundler] Input must describe an object`)
+  const properties = Object.create(null)
+  const required = []
+  for (const member of input?.members ?? []) {
+    const key = member.key.value
+    const { title, description = ``, example } = fieldDocs(bytes, member.span, key)
+    const type = member.typeAnnotation.typeAnnotation
+    const schema = inputField(type, key, example, types, bytes)
+    properties[key] = { title, description, ...schema }
+    if (key === `debug`) {
+      properties[key].description = `Debug mode prints more logs, disables concurrency and other optimizations.`
+      properties[key].default = false
     }
-    return super.visitTsTypeAliasDeclaration(node)
+    // Apify treats false as missing on a required checkbox.
+    if (!member.optional && schema.type !== `boolean`) required.push(key)
   }
-
-  // To avoid "Uncaught Error: Method visitTsType not implemented."
-  visitTsType (node) {
-    return node
-  }
-
-  // visitCallExpression(expression: CallExpression): Expression {
-  //   if (expression.callee.type !== "MemberExpression") {
-  //     return expression;
-  //   }
-  //
-  //   if (
-  //     expression.callee.object.type === "Identifier" &&
-  //     expression.callee.object.value === "console"
-  //   ) {
-  //     if (expression.callee.property.type === "Identifier") {
-  //       return {
-  //         type: "UnaryExpression",
-  //         span: expression.span,
-  //         operator: "void",
-  //         argument: {
-  //           type: "NumericLiteral",
-  //           span: expression.span,
-  //           value: 0,
-  //         },
-  //       };
-  //     }
-  //   }
-  //   return expression;
-  // }
+  return { properties, required }
 }
 
 // Main logic
@@ -214,46 +94,14 @@ class ActorVisitor extends Visitor {
       fileBasenameNoExtension, // `foo.{js|mjs|ts}` -> `foo`
     )
 
-    // variable to store all the collected information
-    const collector = { title: fileBasenameNoExtension }
-
     const srcRaw = fs.readFileSync(filePath, `utf8`)
-
-    /* Collector logic: Dependencies */
-    /* === */
-    const _deps = deps(path.resolve(filePath), path.resolve(__dirname, `../..`, `actors`))
-    collector.localDeps = _deps.localDeps
-    collector.npmDeps = _deps.npmDeps
-
-    /* Collector logic: AST */
-    /* === */
-    // swc.transformFileSync( // TODO
-    //   `../../actors/types.d.ts`,
-    //   {
-    //     plugin: (m) => new ActorVisitor(collector, srcRaw).visitProgram(m),
-    //     jsc: {
-    //       parser: {
-    //         syntax: `typescript`,
-    //       },
-    //     },
-    //   })
-
-    // TODO: I'm unable to make swc runs independent for each file
-    // when I access span (~ loc) in AST, it's affected by previously compiled files :/
-    // for now, solving by running the script for each file separately from the "outside"
-    swc.transformFileSync(
-      filePath,
-      {
-        plugin: (m) => new ActorVisitor(collector, srcRaw).visitProgram(m),
-        jsc: {
-          target: `es2022`, // TODO: Infer from tsconfig.json
-          parser: {
-            syntax: `typescript`, // TODO: Dynamic
-            decorators: false,
-            dynamicImport: false,
-          },
-        },
-      })
+    const bytes = Buffer.from(srcRaw)
+    const types = collectTypes(srcRaw)
+    const collector = readHeader(srcRaw, fileBasenameNoExtension)
+    Object.assign(collector, deps(path.resolve(filePath), path.resolve(__dirname, `../..`, `actors`)))
+    collector.Input = collectInput(types, bytes)
+    collector.formats = Object.create(null)
+    collector.Output = collectOutput(types, bytes, collector.formats)
 
     // 💾 package.json
     const actorManifestPath = path.join(path.dirname(filePath), `package.json`)
@@ -314,6 +162,8 @@ class ActorVisitor extends Visitor {
       module: { type: `es6` },
     })
 
+    const output = outputManifest(collector)
+
     // Keep the previous build until dependency resolution and compilation succeed.
     ensureDirSync(distDir, { purgeContent: true })
     fs.writeFileSync(
@@ -346,45 +196,7 @@ class ActorVisitor extends Visitor {
       title: collector.title,
       description: collector.description,
       version: collector.version + `.0`,
-    }
-    if (collector.Output) {
-      actorJson.storages = {
-        dataset: {
-          actorSpecification: 1,
-          title: collector.title,
-          description: collector.description,
-          views: {
-            overview: {
-              title: `Overview`,
-              description: `Overview of the most important fields`,
-              transformation: {
-                fields: Object.keys(collector.Output),
-              },
-              display: {
-                component: `table`,
-                columns: Object.entries(collector.Output).reduce((acc, [key, def]) => {
-                  if (key === `itemUrl`) {
-                    const idColumn = acc.find(x => x.field === `itemId`)
-                    if (idColumn) {
-                      idColumn.format = `link`
-                      idColumn.textField = `itemId`
-                      idColumn.field = `itemUrl`
-                      return acc
-                    }
-                  }
-
-                  acc.push({
-                    label: camelCaseToWords(key),
-                    field: key,
-                    ...tsTypeToOutputSchema(def.kind, key),
-                  })
-                  return acc
-                }, []),
-              },
-            },
-          },
-        },
-      }
+      ...output,
     }
     ensureDirSync(path.resolve(distDir, `.actor`))
 
@@ -417,18 +229,15 @@ class ActorVisitor extends Visitor {
     }
 
     if (collector.Output) {
-      const outputInMd = Object.entries(collector.Output).reduce((acc, [key, def]) => {
-        acc += `\n`
-        acc += stripIndent(`
-          * **${key}** \`${def.kind}\` ${def.example ? `e.g. *${def.example}*` : ``}
-        `)
-        return acc
-      }, ``)
-      readmeMd += `\n\n`
-      readmeMd += stripIndent(`
-        ## Output example
-        ${outputInMd}
-      `)
+      const { properties, required = [] } = collector.Output
+      const outputInMd = Object.entries(properties).map(([key, field]) => {
+        const type = Array.isArray(field.type) ? field.type.join(` | `) : field.type
+        const optional = required.includes(key) ? `` : ` (optional)`
+        const description = field.description ? ` — ${field.description}` : ``
+        const example = field.example === undefined ? `` : ` (e.g. \`${field.example}\`)`
+        return `* **${key}** \`${type}\`${optional}${description}${example}`
+      }).join(`\n`)
+      readmeMd += `\n\n## Dataset fields\n\n${outputInMd}`
     }
     fs.writeFileSync(
       path.resolve(distDir, `README.md`),
@@ -436,26 +245,14 @@ class ActorVisitor extends Visitor {
     )
 
     // 💾 INPUT_SCHEMA.json
-    const inputSchemaProperties = Object.entries(collector.Input ?? {}).reduce((acc, [key, def]) => {
-      acc[key] = {
-        title: capitalize(key),
-        description: ``,
-        ...tsTypeToJsonSchema(def, key),
-      }
-      if (key === `debug`) {
-        acc[key].description = `Debug mode prints more logs, disables concurrency and other optimizations.`
-        acc[key].default = false
-        // acc[key].prefill = false;
-      }
-      return acc
-    }, {})
+    const { properties: inputSchemaProperties, required: inputSchemaRequired } = collector.Input
 
     inputSchemaProperties[`APIFY_USE_MEMORY_REQUEST_QUEUE`] = {
       sectionCaption: `Advanced`,
       sectionDescription: `Advanced options, use only if you know what you're doing.`,
 
       title: `Use in-memory request queue instead of the native one`,
-      description: `In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.`,
+      description: `An in-memory queue can reduce costs. Queued requests are lost if the run restarts.`,
       type: `boolean`,
       default: false,
       editor: `checkbox`,
@@ -490,13 +287,6 @@ class ActorVisitor extends Visitor {
         editor: `textfield`,
       }
     }
-    const inputSchemaRequired = Object.entries(collector.Input ?? {}).reduce((acc, [key, def]) => {
-      if (
-        !def.optional &&
-        def.kind !== `boolean` // booleans cannot be required, otherwise false would trigger validation error WTF??
-      ) acc.push(key)
-      return acc
-    }, [])
     const inputSchemaJson = {
       // TODO:
       // "$schema": `https://github.com/apify/apify-shared-js/blob/master/packages/input_schema/src/schema.json`,
@@ -540,149 +330,51 @@ class ActorVisitor extends Visitor {
   }
 })()
 
-// https://raw.githubusercontent.com/apify/apify-shared-js/master/packages/input_schema/src/schema.json
-function tsTypeToJsonSchema ({ kind, example, choices }, key) {
-  if (choices) return { type: `string`, editor: `select`, enum: choices }
-
-  if (Array.isArray(kind)) {
-    // Either:
-    // * [string]
-    // * [{ value: string, [title]: string }]
-
-    let _default
-    let _prefill
-    const _enum = []
-    const _enumTitles = []
-    kind.forEach((item, i) => {
-      if (i === 0) {
-        _default = item.value ?? item
-        _prefill = item.value ?? item
-      }
-      _enum.push(item.value ?? item)
-      _enumTitles.push(item.title ?? item.value ?? item)
-    })
-
-    return {
-      type: `string`,
-      editor: `select`,
-      /*
-      enum MODE {
-        FULL = "Full",
-        TEST = "Test",
-        SINGLE = "Single"
-      }
-      does not work, cause MODE.FULL will be converted to "FULL"
-      not sure if detype does that or who
-      * */
-
-      default: _default,
-      prefill: _prefill,
-      enum: _enum,
-      enumTitles: _enumTitles,
+function inputField (type, key, example, types, bytes) {
+  if (type.type === `TsUnionType`) {
+    const values = type.types.filter(t => t.kind !== `null` && t.kind !== `undefined`)
+    if (values.length === 1) return inputField(values[0], key, example, types, bytes)
+    if (values.every(t => t.type === `TsLiteralType`)) {
+      const choices = stringChoices(values)
+      return choices ? { type: `string`, editor: `select`, enum: choices } : { type: `string`, editor: `textfield` }
     }
   }
 
-  switch (kind) {
-    case `SecretString`:
-      return { type: `string`, editor: `textfield`, isSecret: true }
-    case `string`:
-      return {
-        type: `string`,
-        editor: `textfield`,
-      }
-    case `boolean`:
-      return {
-        type: `boolean`,
-        editor: `checkbox`,
-      }
-    case `number`:
-      return { type: `number`, editor: `number` }
-    case `object`:
-      if (key === `proxyConfiguration`) {
-        return {
-          title: `Proxy configuration`,
-          description: `Select proxies to be used by your actor.`,
-          type: `object`,
-          editor: `proxy`,
-          default: { useApifyProxy: true, apifyProxyGroups: [`RESIDENTIAL`] },
-          prefill: { useApifyProxy: true, apifyProxyGroups: [`RESIDENTIAL`] },
-        }
-      }
-      return { type: `object`, editor: `json` }
-    case `array`:
-      if (key === `urls`) {
-        return {
-          type: `array`,
-          editor: `requestListSources`,
-          prefill: [{ url: example }],
-        }
-      }
-      return {
-        type: `array`,
-        editor: `stringList`,
-      }
-
-    case `TsArrayType`:
-      return {
-        type: `array`,
-        editor: `stringList`,
-      }
-
-    default:
-      debugger
-      console.log(`Unknown kind: ${kind}`)
-      // throw new Error(`Unknown type: ${kind}`)
+  const ref = type.typeName?.value
+  if (ref === `SecretString`) return { type: `string`, editor: `textfield`, isSecret: true }
+  const declaration = types.get(ref)
+  if (declaration?.type === `TsEnumDeclaration`) {
+    const values = stringChoices(declaration.members)
+    if (!values) throw new Error(`[Bundler] Expected a string enum for Input.${key}`)
+    const enumTitles = declaration.members.map(({ span }, i) => {
+      const comment = bytes.toString(`utf8`, span.end - 1).match(/^,?[ \t]*\/\/ @title: (.+)/)
+      return comment?.[1].trim() ?? values[i]
+    })
+    return { type: `string`, editor: `select`, default: values[0], prefill: values[0], enum: values, enumTitles }
   }
-}
-
-function tsTypeToOutputSchema (type, key) {
-  // if (Array.isArray(type)) {
-  //   return {
-  //     type: "string",
-  //     editor: "select",
-  //     default: type[0].toUpperCase(),
-  //     prefill: type[0].toUpperCase(), // yo wtf fixme
-  //     enumTitles: type,
-  //     enum: type.map(x => x.toUpperCase()),
-  //   }
-  // }
-
-  switch (type) {
-    case `string`:
-      if (key === `img` || key === `image`) {
-        return {
-          format: `image`,
-        }
-      }
-      if (key.toLowerCase().includes(`url`)) {
-        return {
-          format: `link`,
-        }
-      }
+  if (type.type === `TsArrayType` || type.type === `TsTupleType`) {
+    const item = type.elemType ?? type.elemTypes[0]?.ty
+    if (key === `urls` && item?.members?.some(member => member.key?.value === `url`)) {
+      return { type: `array`, editor: `requestListSources`, prefill: [{ url: example }] }
+    }
+    return { type: `array`, editor: `stringList` }
+  }
+  if (type.kind === `object` || type.type === `TsTypeLiteral` || ref === `Record`) {
+    if (key === `proxyConfiguration`) {
+      const proxy = { useApifyProxy: true, apifyProxyGroups: [`RESIDENTIAL`] }
       return {
-        format: `text`,
+        title: `Proxy configuration`,
+        description: `Select proxies to be used by your actor.`,
+        type: `object`, editor: `proxy`, default: proxy, prefill: proxy,
       }
-    case `boolean`:
-      return {
-        format: `boolean`,
-      }
-    case `number`:
-      return {
-        format: `number`,
-      }
-    case `object`:
-      return {
-        format: `object`,
-      }
-    case `array`:
-    case `TsArrayType`:
-      return {
-        format: `array`,
-      }
-    default:
-      return {
-        format: `text`,
-      }
+    }
+    return { type: `object`, editor: `json` }
+  }
+  switch (type.kind) {
+    case `string`: return { type: `string`, editor: `textfield` }
+    case `boolean`: return { type: `boolean`, editor: `checkbox` }
+    case `number`: return { type: `number`, editor: `number` }
+    default: throw new Error(`[Bundler] Unsupported type at Input.${key}`)
   }
 }
 
@@ -792,16 +484,6 @@ function ensureDirSync (dir, { purgeContent = false } = {}) {
   }
 }
 
-// TODO: Nicer
-function coerceStringToValue (string) {
-  if (string === `true`) return true
-  if (string === `false`) return false
-  if (string === `null`) return null
-  if (string === `undefined`) return undefined
-  if (string.match(/^\d+$/)) return parseInt(string)
-  return string
-}
-
 function stripIndent (string) {
   // TODO: Template literals/fn
   // TODO: Reuse from common tags
@@ -810,25 +492,6 @@ function stripIndent (string) {
   const contentLine = lines[1] ?? lines[0]
   const indent = contentLine.match(/^\s*/)[0]
   return trimmed.replace(new RegExp(`^${indent}`, `gm`), ``)
-}
-
-// TODO: Nicer
-// Item Id -> Item ID
-// Item Url -> Item URL
-// Img -> Image
-function camelCaseToWords (camelCase) {
-  const camel = camelCase.replace(/([A-Z])/g, ` $1`).trim()
-  let res = camel.charAt(0).toUpperCase() + camel.slice(1)
-  res = res.replace(/\bId\b/, `ID`)
-  return res
-}
-
-function extractSmartComments (string, fromChar) {
-  const newLineAfterMember = string.indexOf(`\n`, fromChar) // e.g. 590
-  const trailingComment = string.slice(fromChar, newLineAfterMember)
-  const example = trailingComment.split(`e.g.`)?.[1]?.trim()
-  const title = trailingComment.split(`@title:`)?.[1]?.trim()
-  return { example, title }
 }
 
 function isInDebugMode () {

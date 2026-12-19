@@ -1,3 +1,4 @@
+import assertDataset from './test-support/dataset.cjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { initialRequests, processRequest, validateInput } from './_utils/99spokes.js'
@@ -26,6 +27,7 @@ test(`TEST queues all three distinct exact IDs without fuzzy search`, async () =
     },
   })
   assert.equal(saved.length, 3)
+  assertDataset(`99spokes`, saved)
   assert.deepEqual(saved[0].components, { frame: `carbon` })
 })
 

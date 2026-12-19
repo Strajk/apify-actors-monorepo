@@ -5,7 +5,7 @@ Actor.main(async ()=>{
     const input = await Actor.getInput();
     const { urls = [
         {
-            url: `https://www.cyklobazar.cz/u/moMPoDQ53Gmv0/jiri-vitek`
+            url: `https://www.cyklobazar.cz/vsechny-kategorie?q=canyon%20strive`
         }
     ] } = input ?? {};
     /* Validate input before opening storage or making requests. */ if (!Array.isArray(urls) || urls.length === 0) throw new Error(`Provide at least one URL`);

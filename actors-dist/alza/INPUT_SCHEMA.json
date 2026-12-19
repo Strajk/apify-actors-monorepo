@@ -6,7 +6,7 @@
   "properties": {
     "mode": {
       "title": "Mode",
-      "description": "",
+      "description": "Use TEST for a sample category or FULL for category discovery.",
       "type": "string",
       "editor": "select",
       "default": "TEST",
@@ -24,7 +24,7 @@
     },
     "country": {
       "title": "Country",
-      "description": "",
+      "description": "Select the Czech or Slovak storefront. Category URLs must match this choice.",
       "type": "string",
       "editor": "select",
       "default": "CZ",
@@ -46,20 +46,20 @@
       "default": false
     },
     "startUrls": {
-      "title": "Starturls",
-      "description": "",
+      "title": "Category URLs",
+      "description": "Category page URLs to crawl instead of discovering categories.",
       "type": "array",
       "editor": "stringList"
     },
     "categoryIds": {
-      "title": "Categoryids",
-      "description": "",
+      "title": "Category IDs",
+      "description": "Numeric category IDs to include alongside any supplied URLs.",
       "type": "array",
       "editor": "stringList"
     },
     "maxRequestsPerCrawl": {
-      "title": "Maxrequestspercrawl",
-      "description": "",
+      "title": "Max requests per crawl",
+      "description": "Stop after this many requests to limit a test run.",
       "type": "number",
       "editor": "number"
     },
@@ -85,7 +85,7 @@
       "sectionCaption": "Advanced",
       "sectionDescription": "Advanced options, use only if you know what you're doing.",
       "title": "Use in-memory request queue instead of the native one",
-      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "description": "An in-memory queue can reduce costs. Queued requests are lost if the run restarts.",
       "type": "boolean",
       "default": false,
       "editor": "checkbox"

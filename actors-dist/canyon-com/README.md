@@ -10,15 +10,15 @@ inStock means at least one variant is currently in stock. Unknown price or stock
 maxRequests defaults to 1000. CRAWL_SUMMARY flags request-limit or repeated-page truncation and missing components.  
 Data is saved only to the Apify dataset; no database or legacy runtime configuration is used.
 
-## Output example
+## Dataset fields
 
-* **pid** `string`
-* **name** `string`
-* **family** `string`
-* **url** `string`
-* **img** `string`
-* **currentPrice** `number`
-* **originalPrice** `number`
-* **currency** `string`
-* **inStock** `boolean`
-* **components** `TsArrayType`
+* **pid** `string` — Product ID as displayed by the shop.
+* **name** `string` — Product name.
+* **family** `string` — First word of the product name.
+* **url** `string` — Product page URL.
+* **img** `string | null` — Product image URL.
+* **currentPrice** `number | null` — Displayed sale price, falling back to the lowest offer.
+* **originalPrice** `number | null` — Original price before discounts, when available.
+* **currency** `string | null` — Currency code for both prices.
+* **inStock** `boolean | null` — Whether any offer is in stock, or null if availability is unknown.
+* **components** `array` — Component labels, values and detail lines in page order.

@@ -3,19 +3,15 @@ const path = require(`node:path`)
 const os = require(`node:os`)
 const { execFileSync } = require(`node:child_process`)
 
-// Exercise the real build so AST collection and schema generation stay compatible.
+const build = require(`./schema-fixture`)
+
 test.each([
   [`{ url: string }[]`, `requestListSources`, [{ url: `https://example.com` }]],
   [`[{ url: string }]`, `requestListSources`, [{ url: `https://example.com` }]],
   [`string[]`, `stringList`, undefined],
   [`{ url: string }[] | null`, `requestListSources`, [{ url: `https://example.com` }]],
 ])(`generates the correct URL editor for %s`, (type, editor, prefill) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-schema-`))
-  try {
-    const sourceDir = path.join(dir, `actors`)
-    fs.mkdirSync(sourceDir)
-    const entry = path.join(sourceDir, `example.ts`)
-    fs.writeFileSync(entry, `/**
+  const { actor, input: schema } = build(`/**
  * @title: Schema example
  * */
 type Input = {
@@ -25,71 +21,63 @@ type Input = {
 };
 type Output = { title: string, tags: string[] | null };
 `)
-    execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--glob=${entry}`], { stdio: `pipe` })
-    const schema = JSON.parse(fs.readFileSync(path.join(dir, `actors-dist/example/INPUT_SCHEMA.json`)))
-    expect(schema.properties.urls.editor).toBe(editor)
-    expect(schema.properties.urls.prefill).toEqual(prefill)
-    expect(schema.properties.settings).toMatchObject({ type: `object`, editor: `json` })
-    expect(schema.properties.filters).toMatchObject({ type: `object`, editor: `json` })
-    const actor = JSON.parse(fs.readFileSync(path.join(dir, `actors-dist/example/.actor/actor.json`)))
-    expect(actor.storages.dataset.views.overview.display.columns).toContainEqual(
-      expect.objectContaining({ field: `tags`, format: `array` }),
-    )
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true })
-  }
+  expect(schema.properties.urls.editor).toBe(editor)
+  expect(schema.properties.urls.prefill).toEqual(prefill)
+  expect(schema.properties.settings).toMatchObject({ type: `object`, editor: `json` })
+  expect(schema.properties.filters).toMatchObject({ type: `object`, editor: `json` })
+  expect(actor.storages.dataset.views.overview.display.properties.tags.format).toBe(`array`)
 })
 
 test(`offers literal-mode choices without inventing a default or constraining other string inputs`, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-schema-`))
-  try {
-    const entry = path.join(dir, `actors`, `options.ts`)
-    fs.mkdirSync(path.dirname(entry))
-    fs.writeFileSync(entry, `
+  const { actor, input: schema } = build(`
 type Input = { mode?: \`TEST\` | 'LIVE', pattern: \`custom-\${string}\` | 'automatic' };
 type Output = { status: 'OK' | 'FAILED' };
 `)
-    execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--file=${entry}`], { stdio: `pipe` })
-    const read = file => JSON.parse(fs.readFileSync(path.join(dir, `actors-dist/options`, file)))
-    const schema = read(`INPUT_SCHEMA.json`)
-    expect(schema.properties.mode).toMatchObject({ type: `string`, editor: `select`, enum: [`TEST`, `LIVE`] })
-    expect(schema.properties.mode).not.toHaveProperty(`default`)
-    expect(schema.properties.mode).not.toHaveProperty(`prefill`)
-    expect(schema.properties.pattern).toMatchObject({ type: `string`, editor: `textfield` })
-    expect(schema.required).toEqual([`pattern`])
-    const actor = read(`.actor/actor.json`)
-    expect(actor.storages.dataset.views.overview.display.columns).toContainEqual(
-      expect.objectContaining({ field: `status`, format: `text` }),
-    )
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true })
-  }
+  expect(schema.properties.mode).toMatchObject({ type: `string`, editor: `select`, enum: [`TEST`, `LIVE`] })
+  expect(schema.properties.mode).not.toHaveProperty(`default`)
+  expect(schema.properties.mode).not.toHaveProperty(`prefill`)
+  expect(schema.properties.pattern).toMatchObject({ type: `string`, editor: `textfield` })
+  expect(schema.required).toEqual([`pattern`])
+  expect(actor.storages.dataset.views.overview.display.properties.status.format).toBe(`text`)
 })
 
 test(`marks declared secret strings and the injected database connection string as secret`, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-schema-`))
-  try {
-    const entry = path.join(dir, `actors`, `secrets.ts`)
-    fs.mkdirSync(path.dirname(entry))
-    fs.writeFileSync(entry, `/**
+  const { input: schema } = build(`/**
  * @title: Secret inputs
  * @actor.base: hlidac-shopu
  * */
 type SecretString = string;
 type Input = { token: SecretString, alternateToken?: SecretString, label: string };
 `)
-    execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--file=${entry}`], { stdio: `pipe` })
-    const schema = JSON.parse(fs.readFileSync(path.join(dir, `actors-dist/secrets/INPUT_SCHEMA.json`)))
-    for (const field of [`token`, `alternateToken`, `PG_CONNECTION_STRING_NORMALIZED`]) {
-      expect(schema.properties[field]).toMatchObject({ type: `string`, editor: `textfield`, isSecret: true })
-    }
-    for (const field of [`label`, `PG_DATA_TABLE`, `PG_DATA_PRICE_TABLE`]) {
-      expect(schema.properties[field]).not.toHaveProperty(`isSecret`)
-    }
-    expect(schema.required).toEqual([`token`, `label`])
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true })
+  for (const field of [`token`, `alternateToken`, `PG_CONNECTION_STRING_NORMALIZED`]) {
+    expect(schema.properties[field]).toMatchObject({ type: `string`, editor: `textfield`, isSecret: true })
   }
+  for (const field of [`label`, `PG_DATA_TABLE`, `PG_DATA_PRICE_TABLE`]) {
+    expect(schema.properties[field]).not.toHaveProperty(`isSecret`)
+  }
+  expect(schema.required).toEqual([`token`, `label`])
+})
+
+test(`reads string enums and field labels independent of declaration order and UTF-8 byte length`, () => {
+  const { actor, input } = build(`
+/** 🚲 */
+type Input = { mode: Mode }
+enum Mode {
+  TEST = \`test\`, // @title: Sample run
+  FULL = 'full'
+}
+type Output = {
+  /** @label Search mode */
+  mode: Mode,
+  /** @format date */
+  created: string,
+}`)
+  expect(input.properties.mode).toMatchObject({
+    enum: [`test`, `full`], enumTitles: [`Sample run`, `full`], default: `test`, prefill: `test`,
+  })
+  const { fields, views } = actor.storages.dataset
+  expect(fields.properties.mode).toEqual({ type: `string`, title: `Search mode`, enum: [`test`, `full`] })
+  expect(views.overview.display.properties.created.format).toBe(`date`)
 })
 
 test.each([[`1.2.3`, `24-1.2.3`], [`^1.2.3`, `24`]])(`honors the Playwright template override with dependency %s`, (version, tag) => {
@@ -150,6 +138,7 @@ test(`builds an actor without frontmatter and preserves code before later commen
       name: `daily-deals`,
       title: `daily-deals`,
       version: `0.1.0`,
+      output: { actorOutputSchemaVersion: 1, title: `daily-deals`, properties: {} },
     })
     expect(read(`README.md`).trim()).toBe(`# daily-deals`)
     expect(execFileSync(process.execPath, [path.join(dist, `main.js`)], { encoding: `utf8` }).trim()).toBe(`42`)

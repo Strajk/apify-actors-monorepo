@@ -1,3 +1,4 @@
+import assertDataset from './test-support/dataset.cjs'
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -81,6 +82,7 @@ test(`writes typed movie details and leaves absent optional details unknown`, as
     directors: [`Director`], actors: [`Cast member`],
   })
   await h.run({ url: movieURL, label: `MOVIE` }, html({ name: `Second` }))
+  assertDataset(`csfd`, h.saved)
   assert.equal(h.saved[1].ratingValue, null)
   assert.equal(h.saved[1].year, null)
   await assert.rejects(h.run({ url: movieURL, label: `MOVIE` }, `<h1>Unrecognized page</h1>`), /Missing movie metadata/)

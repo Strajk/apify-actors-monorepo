@@ -17,19 +17,29 @@ enum MODE {
 }
 
 type Input = {
+  /** TEST visits up to four chart pages and five films per page. FULL follows every chart page. */
   mode?: MODE,
   debug?: boolean,
 }
 
 type Output = {
+  /** Poster image URL. */
   image: string | null,
+  /** Film page URL. */
   url: string,
+  /** Film title. */
   name: string,
+  /** Release year. */
   year: number | null,
+  /** Aggregate rating reported by ČSFD. */
   ratingValue: number | null,
+  /** Number of ratings. */
   ratingCount: number | null,
+  /** Running time in minutes. */
   duration: number | null,
+  /** Director names. */
   directors: string[],
+  /** Cast names. */
   actors: string[],
 }
 

@@ -28,23 +28,36 @@ enum Country {
 }
 
 type Input = {
+  /** Use TEST for a sample category or FULL for category discovery. */
   mode?: MODE,
+  /** Select the Czech or Slovak storefront. Category URLs must match this choice. */
   country?: Country,
   debug?: boolean,
+  /** Category page URLs to crawl instead of discovering categories. @label Category URLs */
   startUrls?: string[],
+  /** Numeric category IDs to include alongside any supplied URLs. */
   categoryIds?: number[],
+  /** Stop after this many requests to limit a test run. */
   maxRequestsPerCrawl?: number,
   proxyConfiguration?: { useApifyProxy?: boolean, apifyProxyGroups?: string[], apifyProxyCountry?: string, proxyUrls?: string[] },
 }
 
 type Output = {
+  /** Product ID as displayed by the shop. */
   pid: string,
+  /** Product name. */
   name: string,
+  /** Product page URL. */
   url: string,
+  /** Product image URL. */
   img: string | null,
+  /** Whether the listing indicates stock, or null if availability is missing. */
   inStock: boolean | null,
+  /** Displayed price after any lower public coupon price is applied. */
   currentPrice: number,
+  /** Higher comparison price, or null if no discount is shown. */
   originalPrice: number | null,
+  /** Currency code for both prices. */
   currency: string,
 }
 

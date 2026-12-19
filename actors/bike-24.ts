@@ -25,19 +25,28 @@ enum MODE {
 }
 
 type Input = {
+  /** TEST checks one brand. FULL discovers brands from the site index. */
   mode: MODE,
   proxyConfiguration?: object,
   debug: boolean,
 };
 
 type Output = {
+  /** Product ID as displayed by the shop. */
   pid: string, // e.g. 16678
+  /** Product name. */
   name: string, // e.g. 100% R-Core DH Short
+  /** Product page URL. */
   url: string, // e.g. https://www.bike24.com/p2371667.html
-  img: string, // e.g. https://images.bike24.net/i/bike24/products/2371/2371667_1.jpg
+  /** Product image URL. */
+  img?: string, // e.g. https://images.bike24.net/i/bike24/products/2371/2371667_1.jpg
+  /** Whether the product is available to order. */
   inStock: boolean, // e.g. true
+  /** Current price including tax. */
   currentPrice: number, // e.g. 19.95
+  /** Previous price including tax, or the current price if no discount is shown. */
   originalPrice: number, // e.g. 39.95
+  /** Currency code for both prices. */
   currency: string, // e.g. EUR
 }
 

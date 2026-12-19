@@ -11,10 +11,19 @@ import { initialRequests, processRequest, validateInput } from "./_utils/99spoke
 import type { SecretString } from "./_utils/types.js"
 
 type Input = {
+  /** Use your own 99 Spokes API token. @label API token */
   token: SecretString,
+  /** Maker IDs to export in LIVE mode. Defaults to canyon. */
   makers?: string[],
+  /** TEST fetches three sample bikes. LIVE fetches every page for the selected makers. */
   mode?: `TEST` | `LIVE`,
   debug?: boolean,
+}
+
+type Output = {
+  /** Bike ID from 99 Spokes. The rest of the upstream bike record is preserved. */
+  id: string, // e.g. canyon-grizl-cf-sl-8-2022
+  [key: string]: unknown,
 }
 
 void Actor.main(async () => {

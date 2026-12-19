@@ -7,13 +7,13 @@ startUrls accepts category URLs; categoryIds accepts numeric category IDs. Eithe
 Prices are per piece, including public discount codes; variant groups use the selected variant's price.  
 maxRequestsPerCrawl can intentionally truncate a verification run. Proxy configuration is optional.
 
-## Output example
+## Dataset fields
 
-* **pid** `string`
-* **name** `string`
-* **url** `string`
-* **img** `string`
-* **inStock** `boolean`
-* **currentPrice** `number`
-* **originalPrice** `number`
-* **currency** `string`
+* **pid** `string` — Product ID as displayed by the shop.
+* **name** `string` — Product name.
+* **url** `string` — Product page URL.
+* **img** `string | null` — Product image URL.
+* **inStock** `boolean | null` — Whether the listing indicates stock, or null if availability is missing.
+* **currentPrice** `number` — Displayed price after any lower public coupon price is applied.
+* **originalPrice** `number | null` — Higher comparison price, or null if no discount is shown.
+* **currency** `string` — Currency code for both prices.

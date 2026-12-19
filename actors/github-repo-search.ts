@@ -18,29 +18,48 @@ import { searchGithubRepos, validateInput } from "./_utils/github-search.js"
 import type { SecretString } from "./_utils/types.js"
 
 type Input = {
+  /** One GitHub repository search per entry. You can include qualifiers such as language:typescript. */
   queries: string[],
+  /** Optional GitHub token for higher API rate limits. @label GitHub token */
   token?: SecretString,
   debug?: boolean,
 }
 
 type Output = {
+  /** Numeric GitHub repository ID. */
   id: number,
+  /** Login of the owning account or organization. */
   owner: string,
+  /** Repository name without the owner. */
   name: string,
+  /** Repository page URL. */
   url: string,
-  fork: boolean,
-  description: string | null,
-  homepage: string | null,
-  size: number,
+  /** Whether the repository is a fork. */
+  fork?: boolean,
+  /** Repository description. */
+  description?: string | null,
+  /** Project homepage URL. */
+  homepage?: string | null,
+  /** Repository size in KiB. */
+  size?: number,
+  /** Number of stargazers. */
   stars: number,
-  open_issues: number,
-  forks: number,
-  language: string | null,
-  archived: boolean,
-  disabled: boolean,
-  created_at: string,
-  updated_at: string,
-  pushed_at: string,
+  /** Open issues and pull requests combined. */
+  open_issues?: number,
+  /** Number of forks. */
+  forks?: number,
+  /** Primary programming language. */
+  language?: string | null,
+  /** Whether the owner archived the repository. */
+  archived?: boolean,
+  /** Whether GitHub disabled the repository. */
+  disabled?: boolean,
+  /** Repository creation time. */
+  created_at?: string,
+  /** Last repository update time. */
+  updated_at?: string,
+  /** Time of the most recent push. */
+  pushed_at?: string | null,
 }
 
 void Actor.main(async () => {

@@ -4,11 +4,131 @@
   "title": "GitHub repository search",
   "description": "Search GitHub repositories with star-sorted pagination, duplicate removal, and rate-limit recovery. Can retrieve more than 1,000 matches, but cannot guarantee complete results for crowded star-count buckets.",
   "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "GitHub repository search",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
       "title": "GitHub repository search",
       "description": "Search GitHub repositories with star-sorted pagination, duplicate removal, and rate-limit recovery. Can retrieve more than 1,000 matches, but cannot guarantee complete results for crowded star-count buckets.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "number",
+            "description": "Numeric GitHub repository ID."
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string",
+            "description": "Login of the owning account or organization."
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "Repository name without the owner."
+          },
+          "url": {
+            "title": "URL",
+            "type": "string",
+            "description": "Repository page URL."
+          },
+          "fork": {
+            "title": "Fork",
+            "type": "boolean",
+            "description": "Whether the repository is a fork."
+          },
+          "description": {
+            "title": "Description",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Repository description."
+          },
+          "homepage": {
+            "title": "Homepage",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Project homepage URL."
+          },
+          "size": {
+            "title": "Size",
+            "type": "number",
+            "description": "Repository size in KiB."
+          },
+          "stars": {
+            "title": "Stars",
+            "type": "number",
+            "description": "Number of stargazers."
+          },
+          "open_issues": {
+            "title": "Open issues",
+            "type": "number",
+            "description": "Open issues and pull requests combined."
+          },
+          "forks": {
+            "title": "Forks",
+            "type": "number",
+            "description": "Number of forks."
+          },
+          "language": {
+            "title": "Language",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Primary programming language."
+          },
+          "archived": {
+            "title": "Archived",
+            "type": "boolean",
+            "description": "Whether the owner archived the repository."
+          },
+          "disabled": {
+            "title": "Disabled",
+            "type": "boolean",
+            "description": "Whether GitHub disabled the repository."
+          },
+          "created_at": {
+            "title": "Created at",
+            "type": "string",
+            "description": "Repository creation time."
+          },
+          "updated_at": {
+            "title": "Updated at",
+            "type": "string",
+            "description": "Last repository update time."
+          },
+          "pushed_at": {
+            "title": "Pushed at",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Time of the most recent push."
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "name",
+          "url",
+          "stars"
+        ]
+      },
       "views": {
         "overview": {
           "title": "Overview",
@@ -36,93 +156,76 @@
           },
           "display": {
             "component": "table",
-            "columns": [
-              {
+            "properties": {
+              "id": {
                 "label": "ID",
-                "field": "id",
                 "format": "number"
               },
-              {
+              "owner": {
                 "label": "Owner",
-                "field": "owner",
                 "format": "text"
               },
-              {
+              "name": {
                 "label": "Name",
-                "field": "name",
                 "format": "text"
               },
-              {
-                "label": "Url",
-                "field": "url",
+              "url": {
+                "label": "URL",
                 "format": "link"
               },
-              {
+              "fork": {
                 "label": "Fork",
-                "field": "fork",
                 "format": "boolean"
               },
-              {
+              "description": {
                 "label": "Description",
-                "field": "description",
                 "format": "text"
               },
-              {
+              "homepage": {
                 "label": "Homepage",
-                "field": "homepage",
                 "format": "text"
               },
-              {
+              "size": {
                 "label": "Size",
-                "field": "size",
                 "format": "number"
               },
-              {
+              "stars": {
                 "label": "Stars",
-                "field": "stars",
                 "format": "number"
               },
-              {
-                "label": "Open_issues",
-                "field": "open_issues",
+              "open_issues": {
+                "label": "Open issues",
                 "format": "number"
               },
-              {
+              "forks": {
                 "label": "Forks",
-                "field": "forks",
                 "format": "number"
               },
-              {
+              "language": {
                 "label": "Language",
-                "field": "language",
                 "format": "text"
               },
-              {
+              "archived": {
                 "label": "Archived",
-                "field": "archived",
                 "format": "boolean"
               },
-              {
+              "disabled": {
                 "label": "Disabled",
-                "field": "disabled",
                 "format": "boolean"
               },
-              {
-                "label": "Created_at",
-                "field": "created_at",
+              "created_at": {
+                "label": "Created at",
                 "format": "text"
               },
-              {
-                "label": "Updated_at",
-                "field": "updated_at",
+              "updated_at": {
+                "label": "Updated at",
                 "format": "text"
               },
-              {
-                "label": "Pushed_at",
-                "field": "pushed_at",
+              "pushed_at": {
+                "label": "Pushed at",
                 "format": "text"
               }
-            ]
+            }
           }
         }
       }

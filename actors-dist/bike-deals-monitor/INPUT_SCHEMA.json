@@ -6,19 +6,19 @@
   "properties": {
     "shops": {
       "title": "Shops",
-      "description": "",
+      "description": "Shop names to check. Omit this field to use all configured targets.",
       "type": "array",
       "editor": "stringList"
     },
     "targets": {
       "title": "Targets",
-      "description": "",
+      "description": "Override the presets with an object keyed by shop name. Each entry needs a URL and a CSS selector.",
       "type": "object",
       "editor": "json"
     },
     "stateStoreName": {
-      "title": "Statestorename",
-      "description": "",
+      "title": "State store name",
+      "description": "Name of the key-value store that holds previous snapshots. Use a distinct name for each independent monitor.",
       "type": "string",
       "editor": "textfield"
     },
@@ -33,7 +33,7 @@
       "sectionCaption": "Advanced",
       "sectionDescription": "Advanced options, use only if you know what you're doing.",
       "title": "Use in-memory request queue instead of the native one",
-      "description": "In-memory request queue can reduce costs, but it may case issues with longer runs due to non-persistence.",
+      "description": "An in-memory queue can reduce costs. Queued requests are lost if the run restarts.",
       "type": "boolean",
       "default": false,
       "editor": "checkbox"

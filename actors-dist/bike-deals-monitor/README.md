@@ -10,14 +10,14 @@ Built-in selectors can become outdated. Override targets when shop markup change
 Bike24 may return an Akamai challenge instead of its homepage; this HTTP-only monitor cannot complete browser challenges, and changing selectors will not resolve that block.  
 This monitors banner changes, not individual product prices, and does not send notifications or schedule itself.
 
-## Output example
+## Dataset fields
 
-* **shop** `string`
-* **url** `string`
-* **selector** `string`
-* **status** `string`
-* **checkedAt** `string`
-* **previousCheckedAt** `string`
-* **previousHash** `string`
-* **contentHash** `string`
-* **snapshot** `TsArrayType`
+* **shop** `string` — Configured shop name.
+* **url** `string` — Monitored page URL.
+* **selector** `string` — CSS selector used to locate banner regions.
+* **status** `string` — Comparison with the previous successful check for the same URL and selector.
+* **checkedAt** `string` — Time of this check in UTC.
+* **previousCheckedAt** `string | null` — Time of the previous check, or null on a new baseline.
+* **previousHash** `string | null` — Previous snapshot hash, or null on a new baseline.
+* **contentHash** `string` — Hash of the current banner snapshot.
+* **snapshot** `array` — Text, links and images grouped by matching banner region.

@@ -4,11 +4,80 @@
   "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
   "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
   "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
       "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
       "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "title": "Title",
+            "type": "string",
+            "example": "Canyon Strive CF 2018 [3999€]"
+          },
+          "price": {
+            "title": "Price",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "priceCurrency": {
+            "title": "Price currency",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priceRaw": {
+            "title": "Price raw",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string",
+            "example": "Carbon frame, size M [@Brno #Canyon]"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string",
+            "example": "https://www.cyklobazar.cz/inzerat/123456/"
+          },
+          "guid": {
+            "title": "GUID",
+            "type": "string",
+            "example": "123456"
+          },
+          "pubDate": {
+            "title": "Pub date",
+            "type": "string",
+            "example": "2022-06-22T14:36:00"
+          }
+        },
+        "required": [
+          "title",
+          "price",
+          "priceCurrency",
+          "priceRaw",
+          "description",
+          "link",
+          "guid",
+          "pubDate"
+        ]
+      },
       "views": {
         "overview": {
           "title": "Overview",
@@ -27,48 +96,40 @@
           },
           "display": {
             "component": "table",
-            "columns": [
-              {
+            "properties": {
+              "title": {
                 "label": "Title",
-                "field": "title",
                 "format": "text"
               },
-              {
+              "price": {
                 "label": "Price",
-                "field": "price",
                 "format": "number"
               },
-              {
-                "label": "Price Currency",
-                "field": "priceCurrency",
+              "priceCurrency": {
+                "label": "Price currency",
                 "format": "text"
               },
-              {
-                "label": "Price Raw",
-                "field": "priceRaw",
+              "priceRaw": {
+                "label": "Price raw",
                 "format": "text"
               },
-              {
+              "description": {
                 "label": "Description",
-                "field": "description",
                 "format": "text"
               },
-              {
+              "link": {
                 "label": "Link",
-                "field": "link",
+                "format": "link"
+              },
+              "guid": {
+                "label": "GUID",
                 "format": "text"
               },
-              {
-                "label": "Guid",
-                "field": "guid",
-                "format": "text"
-              },
-              {
-                "label": "Pub Date",
-                "field": "pubDate",
+              "pubDate": {
+                "label": "Pub date",
                 "format": "text"
               }
-            ]
+            }
           }
         }
       }

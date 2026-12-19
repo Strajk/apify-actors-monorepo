@@ -8,14 +8,14 @@ Robots.txt is respected. CRAWL_SUMMARY reports saved pages, extraction methods a
 Request or extraction failures fail the run. JavaScript-only pages are not silently presented as extracted content.  
 No browser rendering, database writes, or legacy runtime configuration is used.
 
-## Output example
+## Dataset fields
 
-* **url** `string`
-* **canonicalUrl** `string`
-* **title** `string`
-* **text** `string`
-* **description** `string`
-* **author** `string`
-* **published** `string`
-* **image** `string`
-* **method** `string`
+* **url** `string` — Fetched page URL.
+* **canonicalUrl** `string` — Same-origin canonical URL used for deduplication.
+* **title** `string` — Article or page title.
+* **text** `string` — Extracted plain text.
+* **description** `string | null` — Article summary or page description.
+* **author** `string | null` — Article author.
+* **published** `string | null` — Publication date reported by the page.
+* **image** `string | null` — Article or social preview image.
+* **method** `string` — Whether text came from article extraction or the page fallback.
