@@ -1,0 +1,12 @@
+{
+  "name": "demo-ultra-nightmare-mode",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "dependencies": {
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2"
+  }
+}
