@@ -8,6 +8,7 @@ test.each([
   [`{ url: string }[]`, `requestListSources`, [{ url: `https://example.com` }]],
   [`[{ url: string }]`, `requestListSources`, [{ url: `https://example.com` }]],
   [`string[]`, `stringList`, undefined],
+  [`{ url: string }[] | null`, `requestListSources`, [{ url: `https://example.com` }]],
 ])(`generates the correct URL editor for %s`, (type, editor, prefill) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-schema-`))
   try {
@@ -20,14 +21,20 @@ test.each([
 type Input = {
   urls: ${type}, // e.g. https://example.com
   settings: { enabled: boolean },
+  filters?: Record<string, string> | undefined,
 };
-type Output = { title: string };
+type Output = { title: string, tags: string[] | null };
 `)
     execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--glob=${entry}`], { stdio: `pipe` })
     const schema = JSON.parse(fs.readFileSync(path.join(dir, `actors-dist/example/INPUT_SCHEMA.json`)))
     expect(schema.properties.urls.editor).toBe(editor)
     expect(schema.properties.urls.prefill).toEqual(prefill)
     expect(schema.properties.settings).toMatchObject({ type: `object`, editor: `json` })
+    expect(schema.properties.filters).toMatchObject({ type: `object`, editor: `json` })
+    const actor = JSON.parse(fs.readFileSync(path.join(dir, `actors-dist/example/.actor/actor.json`)))
+    expect(actor.storages.dataset.views.overview.display.columns).toContainEqual(
+      expect.objectContaining({ field: `tags`, format: `array` }),
+    )
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

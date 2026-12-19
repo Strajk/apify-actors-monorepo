@@ -155,29 +155,17 @@ class ActorVisitor extends Visitor {
     const name = node.id.value // *Input*, *Output*, Category, ...
     if ([`Input`, `Output`].includes(name)) { // special treatment, inspect and "collect" definition
       const def = node.typeAnnotation.members.reduce((acc, curMember) => {
-        const key = curMember.key
-        const typeAnnotation = curMember.typeAnnotation.typeAnnotation
-
-        // TsTypeReference for MODE,
-        const type = typeAnnotation.type
-        const keyVal = key.value // mode, debug, ...
-        // if (keyVal === `mode`) debugger
-        const optional = // true, false, ...
-          curMember.optional || // to be honest not sure which one to use
-          key.optional // to be honest not sure which one to use
-
-        let kindNative = typeAnnotation.kind // string, number, ...
-        if (type === `TsUnionType`) {
+        const keyVal = curMember.key.value
+        const optional = curMember.optional || curMember.key.optional
+        let typeAnnotation = curMember.typeAnnotation.typeAnnotation
+        // Examples follow the full declaration, not the first member of a union.
+        let { example } = extractSmartComments(this._rawFile, typeAnnotation.span.end)
+        if (typeAnnotation.type === `TsUnionType`) {
           const nonNull = typeAnnotation.types.filter(member => member.kind !== `null` && member.kind !== `undefined`)
-          if (nonNull.length === 1) kindNative = nonNull[0].kind
+          if (nonNull.length === 1) typeAnnotation = nonNull[0]
         }
-
-        // Extract comment
-        let { example } = extractSmartComments(
-          this._rawFile,
-          typeAnnotation.span.end, // e.g. 555
-        )
-
+        const type = typeAnnotation.type
+        let kindNative = typeAnnotation.kind
         if (example) example = coerceStringToValue(example)
 
         // TODO: Nicer
@@ -195,8 +183,8 @@ class ActorVisitor extends Visitor {
             // TODO: List options in input schema
             kindNative = `string`
           } else {
-            const ref = typeAnnotation.typeName.value // "MODE"
-            if (ref) kindNative = this._collector[ref] // ["a", "b", "c"]
+            const ref = typeAnnotation.typeName?.value
+            if (ref) kindNative = this._collector[ref]
           }
         }
         acc[keyVal] = {
