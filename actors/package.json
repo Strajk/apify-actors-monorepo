@@ -19,6 +19,7 @@
     "global-agent": "^3.0.0"
   },
   "scripts": {
+    "test": "node --test \"*.node-test.js\" \"_utils/*.node-test.js\"",
     "test:runtime": "node --test _utils/runtime.node-test.js",
     "test:github-search": "node --test github-repo-search.node-test.js",
     "test:canyon": "node --test canyon-com.node-test.js",

@@ -27,10 +27,13 @@ tracked copies without rebuilding whole packages. Use
 `npm run bundler:sync-utils -- --check` to detect stale or missing copies without
 rewriting them. Do not edit generated code directly.
 
-## Check the runtime and tooling
+## Run offline checks
+
+Run all actor and runtime Node tests with one command, then run the
+repository checks and the Alza Jest suite:
 
 ```sh
-npm --prefix actors run test:runtime
+npm --prefix actors test
 npm run test:review-fixes
 ```
 
