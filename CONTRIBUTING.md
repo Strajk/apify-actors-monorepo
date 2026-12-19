@@ -23,6 +23,10 @@ The build writes to `actors-dist/canyon-com/` and refreshes the local collector
 file. To add an actor, follow the [source format](README.md#actor-sources),
 add an offline regression test, and review the generated files before staging.
 
+To debug a TypeScript entrypoint, open it in VS Code and select
+**Run current scraper (TS)**. Use Node.js 24: the launch config uses Node's
+TypeScript transform for constructs such as enums, without a separate loader.
+
 After changing a shared utility, use `npm run bundler:sync-utils` to refresh
 tracked copies without rebuilding whole packages. Use
 `npm run bundler:sync-utils -- --check` to detect stale or missing copies without

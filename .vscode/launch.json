@@ -5,16 +5,13 @@
             "name": "Run current scraper (TS)",
             "request": "launch",
             "type": "node",
-            "program": "${workspaceFolder}/${relativeFile}",
+            "program": "${file}",
             "cwd": "${workspaceFolder}/actors/",
             "console": "integratedTerminal",
             "runtimeExecutable": "node",
             "runtimeArgs": [
-                "--no-warnings",
-                "--experimental-specifier-resolution=node",
-                "--loader",
-                "ts-node/esm"
-            ],
+                "--experimental-transform-types"
+            ]
         }
     ]
 }
