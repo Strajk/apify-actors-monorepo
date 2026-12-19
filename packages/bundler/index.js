@@ -25,7 +25,7 @@ const argv = require(`minimist`)(process.argv.slice(2))
 // Handle input/args
 // ===
 let glob = argv.glob
-if (!glob) {
+if (!argv.file && !glob) {
   if (isInDebugMode()) {
     glob = findLastModified(`../../actors/*.ts`)
     console.log(`🧠 Started in Debug mode -> using most recently modified file: ${glob}`)
@@ -203,7 +203,7 @@ class ActorVisitor extends Visitor {
 // Main logic
 // ===
 ;(async () => { // TODO: Top-level await
-  const filePaths = fastGlob.sync(glob, { cwd: process.cwd() }) // TODO: What is default cwd?
+  const filePaths = argv.file ? [argv.file] : fastGlob.sync(glob)
   if (!filePaths.length) throw new Error(`[Bundler] No actor sources matched: ${glob}`)
   for (const filePath of filePaths) {
     const filePathNoExtension = filePath.replace(/\.\w+$/, ``)

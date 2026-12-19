@@ -1,13 +1,13 @@
 const fs = require(`node:fs`)
 const os = require(`node:os`)
 const path = require(`node:path`)
-const { spawnSync } = require(`node:child_process`)
+const { execFileSync, spawnSync } = require(`node:child_process`)
 
 const root = path.resolve(__dirname, `../../..`)
 const manifest = require(path.join(root, `package.json`))
 const validActor = `const title: string = "Example"; console.log(title)`
 
-function withFiles (files, check) {
+function withFiles (files, check, untracked = []) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `build-all-`))
   try {
     fs.mkdirSync(path.join(dir, `actors`))
@@ -19,6 +19,9 @@ function withFiles (files, check) {
       fs.mkdirSync(path.dirname(target), { recursive: true })
       fs.writeFileSync(target, source)
     }
+    execFileSync(`git`, [`init`, `--quiet`], { cwd: dir })
+    const tracked = Object.keys(files).filter(file => !untracked.includes(file))
+    if (tracked.length) execFileSync(`git`, [`add`, `--force`, `--`, ...tracked], { cwd: dir })
 
     const result = spawnSync(`npm`, [`run`, `bundler:build`], { cwd: dir, encoding: `utf8`, timeout: 15_000 })
     if (result.error) throw result.error
@@ -31,6 +34,15 @@ function withFiles (files, check) {
   }
 }
 
+test(`bulk build ignores untracked actor drafts`, () => {
+  const draft = `actors/a-draft.ts`
+  withFiles({ [draft]: `const = ;`, 'actors/z-valid.ts': validActor }, (result, output) => {
+    expect(result.status).toBe(0)
+    expect(output(`a-draft`)).toBeNull()
+    expect(output(`z-valid`)).toContain(`Example`)
+  }, [draft])
+})
+
 test(`bulk build stops after the first failing actor`, () => {
   withFiles({ 'actors/a-broken.ts': `const = ;`, 'actors/z-valid.ts': validActor }, (result, output) => {
     expect(result.stdout).toContain(`a-broken`)
@@ -40,10 +52,10 @@ test(`bulk build stops after the first failing actor`, () => {
   })
 })
 
-test(`bulk build includes actor paths with spaces`, () => {
-  withFiles({ 'actors/with space.ts': validActor, 'actors/z-valid.ts': validActor }, (result, output) => {
+test(`bulk build treats actor paths with spaces and glob characters literally`, () => {
+  withFiles({ 'actors/with [space].ts': validActor, 'actors/z-valid.ts': validActor }, (result, output) => {
     expect(result.status).toBe(0)
-    expect(output(`with space`)).toContain(`Example`)
+    expect(output(`with [space]`)).toContain(`Example`)
     expect(output(`z-valid`)).toContain(`Example`)
   })
 })

@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "bundler:build": "set -e; for file in ./actors/*.ts; do node packages/bundler/index.js --glob=\"$file\"; done",
+    "bundler:build": "node packages/bundler/lib/build-all.cjs",
     "bundler:sync-utils": "node scripts/sync-dist-utils.cjs",
     "check:public-release": "python3 scripts/check-public-release.py",
     "lint-packages": "eslint packages",
