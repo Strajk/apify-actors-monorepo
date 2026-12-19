@@ -23,8 +23,9 @@ file. To add an actor, follow the [source format](README.md#actor-sources),
 add an offline regression test, and review the generated files before staging.
 
 After changing a shared utility, use `npm run bundler:sync-utils` to refresh
-tracked copies without rebuilding whole packages. Do not edit generated code
-directly.
+tracked copies without rebuilding whole packages. Use
+`npm run bundler:sync-utils -- --check` to detect stale or missing copies without
+rewriting them. Do not edit generated code directly.
 
 ## Check the runtime and tooling
 
