@@ -113,6 +113,28 @@ console.log('The browser is created outside this entrypoint')
   }
 })
 
+// Apify images run as `myuser`, but `COPY package.json` leaves the file owned by root.
+// Installing a named package rewrites package.json, which fails the image build with EACCES.
+test.each([`Basic`, `Cheerio`, `Puppeteer`, `Playwright`])(`the %s Dockerfile installs only the declared dependencies`, template => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-template-`))
+  try {
+    const entry = path.join(dir, `actors`, `docker.ts`)
+    fs.mkdirSync(path.dirname(entry))
+    fs.writeFileSync(path.join(dir, `actors`, `package.json`), JSON.stringify({ dependencies: { playwright: `1.2.3` } }))
+    fs.writeFileSync(entry, `/**
+ * @title: Docker actor
+ * @dockerfileTemplate: ${template}
+ * */
+console.log('Template only')
+`)
+    execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--file=${entry}`], { stdio: `pipe` })
+    const dockerfile = fs.readFileSync(path.join(dir, `actors-dist`, `docker`, `Dockerfile`), `utf8`)
+    expect(dockerfile.match(/npm install[^\n\\]*/g)).toEqual([`npm install --only=prod --no-optional`])
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test(`builds an actor without frontmatter and preserves code before later comments`, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-header-`))
   try {

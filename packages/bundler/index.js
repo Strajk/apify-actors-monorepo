@@ -755,7 +755,6 @@ function determineActorMetas (rawContent, dockerfileTemplate, playwrightVersion)
           COPY package.json ./
           
           RUN npm --quiet set progress=false \\
-            && npm install aws-crt \\
             && npm install --only=prod --no-optional
           
           COPY . ./
@@ -775,7 +774,6 @@ function determineActorMetas (rawContent, dockerfileTemplate, playwrightVersion)
           COPY package.json ./
           
           RUN npm --quiet set progress=false \\
-            && npm install aws-crt \\
             && npm install --only=prod --no-optional
           
           COPY . ./
