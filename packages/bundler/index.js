@@ -9,11 +9,10 @@ Notes:
 - It's not tested per se, but I'm storing the output in git so that's basically snapshot testing
 */
 
-/* eslint-disable @typescript-eslint/no-unused-vars,no-debugger */
+/* eslint-disable no-debugger */
 const path = require(`path`)
 const fs = require(`fs`)
 const inspector = require(`inspector`)
-const isCoreModule = require(`is-core-module`)
 const fastGlob = require(`fast-glob`)
 const swc = require(`@swc/core`)
 const { Visitor } = require(`@swc/core/Visitor.js`)
@@ -94,38 +93,8 @@ class ActorVisitor extends Visitor {
     return super.visitProgram(node)
   }
 
-  // Dependencies are handled elsewhere, not in AST
-  // visitImportDeclaration (node) {
-  // const name = node.source.value
-  // const isRelative = name.startsWith(".")
-  // const isNodeInternalFancy = name.startsWith("node:")
-  // const isNodeInternalClassic = isCoreModule(name)
-  // if (isNodeInternalFancy || isNodeInternalClassic) {
-  //   if (isNodeInternalClassic && !isNodeInternalFancy) {
-  //     console.log(`[visitImportDeclaration] "${name}": Prefer import … from "node:…" syntax for importing node internal/core modules`)
-  //   }
-  //   /* nothing */
-  // } else if (isRelative) {
-  //
-  // } else { // -> is absolute
-  //   this._collector.deps.push(name)
-  // }
-  //
-  // return super.visitImportDeclaration(node)
-  // }
-
   visitIdentifier (node) {
     return node
-  }
-
-  visitVariableDeclaration (node) {
-    const id = node.declarations[`0`].id
-    const type = id.type // Identifier
-    const name = id.value // LABELS, Input, ...
-
-    // TODO
-
-    return super.visitVariableDeclaration(node)
   }
 
   visitTsEnumDeclaration (node) {
@@ -580,8 +549,8 @@ function tsTypeToJsonSchema ({ kind, example }, key) {
 
     let _default
     let _prefill
-    let _enum = [] // eslint-disable-line prefer-const
-    let _enumTitles = [] // eslint-disable-line prefer-const
+    const _enum = []
+    const _enumTitles = []
     kind.forEach((item, i) => {
       if (i === 0) {
         _default = item.value ?? item
@@ -714,28 +683,6 @@ function tsTypeToOutputSchema (type, key) {
 }
 
 function determineActorMetas (rawContent, dockerfileTemplate) {
-  let docker = {
-    // After FROM
-    install: `DD_AGENT_MAJOR_VERSION=7 DD_API_KEY=<REPLACE> DD_SITE="datadoghq.eu" bash -c "$(curl -L https://s3.amazonaws.com/dd-agent/scripts/install_script.sh)"`,
-    // After NPM I
-    config: `
-      COPY datadog-config.yaml .
-      RUN cat datadog-config.yaml >> /etc/datadog-agent/datadog.yaml
-    `,
-    // After @config
-    enableLogsUpload: `
-      RUN mkdir -p /etc/datadog-agent/conf.d/apify.d
-      COPY actor-datadog-log-conf.yaml /etc/datadog-agent/conf.d/actor.d/conf.yaml
-    `,
-  }
-
-  // disable for now
-  docker = {
-    install: ``,
-    config: ``,
-    enableLogsUpload: ``,
-  }
-
   const defaultRunOptions = {
     build: `latest`,
     timeoutSecs: 3600,

@@ -40,18 +40,18 @@ type Output = { title: string, tags: string[] | null };
   }
 })
 
-test('builds an actor without frontmatter and preserves code before later comments', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'actor-header-'))
+test(`builds an actor without frontmatter and preserves code before later comments`, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `actor-header-`))
   try {
-    const entry = path.join(dir, 'actors', 'daily-deals.ts')
+    const entry = path.join(dir, `actors`, `daily-deals.ts`)
     fs.mkdirSync(path.dirname(entry))
-    fs.writeFileSync(entry, 'const price: number = 42\n/**\n * @title: Not the actor title\n * */\nconsole.log(price)')
-    execFileSync(process.execPath, [path.resolve(__dirname, '../index.js'), '--glob=' + entry], { stdio: 'pipe' })
-    const dist = path.join(dir, 'actors-dist', 'daily-deals')
-    const read = file => fs.readFileSync(path.join(dist, file), 'utf8')
-    expect(JSON.parse(read('package.json')).name).toBe('daily-deals')
-    expect(read('README.md').trim()).toBe('# daily-deals')
-    expect(execFileSync(process.execPath, [path.join(dist, 'main.js')], { encoding: 'utf8' }).trim()).toBe('42')
+    fs.writeFileSync(entry, `const price: number = 42\n/**\n * @title: Not the actor title\n * */\nconsole.log(price)`)
+    execFileSync(process.execPath, [path.resolve(__dirname, `../index.js`), `--glob=` + entry], { stdio: `pipe` })
+    const dist = path.join(dir, `actors-dist`, `daily-deals`)
+    const read = file => fs.readFileSync(path.join(dist, file), `utf8`)
+    expect(JSON.parse(read(`package.json`)).name).toBe(`daily-deals`)
+    expect(read(`README.md`).trim()).toBe(`# daily-deals`)
+    expect(execFileSync(process.execPath, [path.join(dist, `main.js`)], { encoding: `utf8` }).trim()).toBe(`42`)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
