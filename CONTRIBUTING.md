@@ -8,7 +8,7 @@ repository root:
 npm ci
 npm --prefix actors ci
 npm --prefix packages/shared install
-npm --prefix packages/bundler install
+npm --prefix packages/bundler ci
 ```
 
 ## Build and test an actor
