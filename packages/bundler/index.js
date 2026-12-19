@@ -238,12 +238,12 @@ class ActorVisitor extends Visitor {
   for (const filePath of filePaths) {
     const filePathNoExtension = filePath.replace(/\.\w+$/, ``)
     const fileBasenameNoExtension = path.basename(filePath).replace(/\.\w+$/, ``)
-    console.log(`[Bundler] Processing "${fileBasenameNoExtension}"`)
+    console.log(`[Bundler] "${fileBasenameNoExtension}" processing...`)
 
     const distDir = path.resolve(
       path.dirname(filePath) + `-dist`, // `../actors-dist`
       fileBasenameNoExtension, // `foo.{js|mjs|ts}` -> `foo`
-    ) // `/Users/…/actors-dist/foo`
+    )
     ensureDirSync(distDir, { purgeContent: true })
 
     // variable to store all the collected information
@@ -281,8 +281,8 @@ class ActorVisitor extends Visitor {
           target: `es2022`, // TODO: Infer from tsconfig.json
           parser: {
             syntax: `typescript`, // TODO: Dynamic
-            decorators: false, /// NOTE(@strajk): explain why
-            dynamicImport: false, /// NOTE(@strajk): explain why
+            decorators: false,
+            dynamicImport: false,
           },
         },
       })
@@ -574,7 +574,7 @@ class ActorVisitor extends Visitor {
       dist,
     )
 
-    console.log(`[Bundler] Done "${fileBasenameNoExtension}"`)
+    console.log(`[Bundler] "${fileBasenameNoExtension}" done!`)
 
     fs.writeFileSync(path.resolve(
       path.dirname(filePath), // `../actors`
@@ -661,6 +661,7 @@ function tsTypeToJsonSchema ({ kind, example }, key) {
         type: `array`,
         editor: `stringList`,
       }
+
     case `TsArrayType`:
       return {
         type: `array`,
