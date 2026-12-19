@@ -1,0 +1,62 @@
+{
+  "title": "Bike Components (bike-components.de) scraper",
+  "description": "Collect product names, prices, availability and images from the English EU catalog of bike-components.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Mode",
+      "description": "TEST follows one brand. FULL follows every brand in the EU catalog.",
+      "type": "string",
+      "editor": "select",
+      "default": "TEST",
+      "prefill": "TEST",
+      "enum": [
+        "TEST",
+        "FULL"
+      ],
+      "enumTitles": [
+        "TEST",
+        "FULL"
+      ]
+    },
+    "APIFY_USE_MEMORY_REQUEST_QUEUE": {
+      "sectionCaption": "Advanced",
+      "sectionDescription": "Advanced options, use only if you know what you're doing.",
+      "title": "Use in-memory request queue instead of the native one",
+      "description": "An in-memory queue can reduce costs. Queued requests are lost if the run restarts.",
+      "type": "boolean",
+      "default": false,
+      "editor": "checkbox"
+    },
+    "APIFY_DONT_STORE_IN_DATASET": {
+      "title": "Don't store in dataset",
+      "description": "If set to true, the actor will not store the results in the default dataset. Useful when using alternative storage, like own database",
+      "type": "boolean",
+      "default": false,
+      "editor": "checkbox"
+    },
+    "PG_CONNECTION_STRING_NORMALIZED": {
+      "title": "Postgres connection string for normalized data",
+      "description": "If set, actor will store normalized data in Postgres database in PG_DATA_TABLE and PG_DATA_PRICE_TABLE tables",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true
+    },
+    "PG_DATA_TABLE": {
+      "title": "Postgres table name for product data",
+      "description": "Table name for storing product name, url, image, ...",
+      "type": "string",
+      "editor": "textfield"
+    },
+    "PG_DATA_PRICE_TABLE": {
+      "title": "Postgres table name for price data",
+      "description": "Table name for storing price, original price, stock status, ...",
+      "type": "string",
+      "editor": "textfield"
+    }
+  },
+  "required": [
+    "mode"
+  ]
+}

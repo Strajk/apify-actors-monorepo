@@ -1,0 +1,34 @@
+{
+  "name": "bike-components-bike-components-de-scraper",
+  "description": "Collect product names, prices, availability and images from the English EU catalog of bike-components.",
+  "type": "module",
+  "scripts": {
+    "start": "node ./main.js",
+    "push-to-apify-platform": "npx apify push"
+  },
+  "dependencies": {
+    "apify": "^3.7.2",
+    "crawlee": "^3.18.2",
+    "playwright": "1.66.1",
+    "pg": "^8.8.0",
+    "pg-connection-string": "^2.5.0",
+    "dotenv": "^18.0.10",
+    "find-config": "^1.0.0",
+    "@elastic/elasticsearch": "^8.2.1",
+    "filenamify": "^7.0.3"
+  },
+  "apify": {
+    "title": "Bike Components (bike-components.de) scraper",
+    "description": "Collect product names, prices, availability and images from the English EU catalog of bike-components.",
+    "isPublic": true,
+    "isDeprecated": false,
+    "isAnonymouslyRunnable": true,
+    "notice": "",
+    "pictureUrl": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "categories": [
+      "ECOMMERCE"
+    ]
+  }
+}

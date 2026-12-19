@@ -1,0 +1,150 @@
+{
+  "actorSpecification": 1,
+  "name": "bike-components-bike-components-de-scraper",
+  "title": "Bike Components (bike-components.de) scraper",
+  "description": "Collect product names, prices, availability and images from the English EU catalog of bike-components.",
+  "version": "0.1.0",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "Bike Components (bike-components.de) scraper",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Results",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Bike Components (bike-components.de) scraper",
+      "description": "Collect product names, prices, availability and images from the English EU catalog of bike-components.",
+      "fields": {
+        "type": "object",
+        "properties": {
+          "pid": {
+            "title": "Product ID",
+            "type": "string",
+            "description": "Shop product ID from the listing URL.",
+            "example": "96763"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "Product name including the brand.",
+            "example": "100% Aerocraft Photochromic Sports Glasses"
+          },
+          "url": {
+            "title": "Product URL",
+            "type": "string",
+            "description": "Product page with the listed variant selected.",
+            "example": "https://www.bike-components.com/en-eu/p/aerocraft-photochromic-sports-glasses-93522?productId=96763"
+          },
+          "img": {
+            "title": "Image",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Primary product image, when available.",
+            "example": "https://bc-live.cdn.scayle.cloud/images/176a5945410004b364562d60fdf04609.jpg?width=600&height=600"
+          },
+          "inStock": {
+            "title": "In stock",
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether the listing is in stock, or null if unknown.",
+            "example": true
+          },
+          "currentPrice": {
+            "title": "Current price",
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Current price or the lowest price across options.",
+            "example": 149.99
+          },
+          "originalPrice": {
+            "title": "Original price",
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Crossed-out 30-day comparison price, when shown.",
+            "example": 159.99
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string",
+            "description": "Currency of the advertised offer.",
+            "example": "EUR"
+          }
+        },
+        "required": [
+          "pid",
+          "name",
+          "url",
+          "img",
+          "inStock",
+          "currentPrice",
+          "originalPrice",
+          "currency"
+        ]
+      },
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "description": "Overview of the most important fields",
+          "transformation": {
+            "fields": [
+              "img",
+              "name",
+              "currentPrice",
+              "originalPrice",
+              "currency",
+              "inStock",
+              "url"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "img": {
+                "label": "Image",
+                "format": "image"
+              },
+              "name": {
+                "label": "Name",
+                "format": "text"
+              },
+              "currentPrice": {
+                "label": "Current price",
+                "format": "number"
+              },
+              "originalPrice": {
+                "label": "Original price",
+                "format": "number"
+              },
+              "currency": {
+                "label": "Currency",
+                "format": "text"
+              },
+              "inStock": {
+                "label": "In stock",
+                "format": "boolean"
+              },
+              "url": {
+                "label": "Product URL",
+                "format": "link"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
