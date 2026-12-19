@@ -53,6 +53,7 @@ type-aware TypeScript rules and expects a project tsconfig. Repository-wide
 lint reports outstanding source issues even when the config smoke tests pass.
 
 For Python tests, follow the [Bikero scraper instructions](actors-classic/bikero-cz-py/README.md).
-The [Node checks workflow](.github/workflows/checks.yml) runs the offline
-JavaScript and TypeScript checks on pushes to `master` and pull requests.
+The [offline checks workflow](.github/workflows/checks.yml) runs the Node checks
+and Bikero's Python tests on pushes to `master` and pull requests. The Python job
+installs dependencies from Bikero's Poetry lockfile.
 Before making the repository public, read [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md).
