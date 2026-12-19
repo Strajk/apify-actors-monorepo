@@ -22,6 +22,6 @@ Run from the repo root on Node 24; first-time setup is in [CONTRIBUTING.md](CONT
 - After changing `actors/_utils/`: `npm run bundler:sync-utils` (add `-- --check` to detect stale copies without writing)
 - Actor tests: `npm --prefix actors test`, or one actor with `cd actors && node --test <name>.node-test.js`
 - Repo checks: `npm run test:review-fixes`, `npm test -- --runInBand`, `npm run test:lint-config`
-- Lint: run `npx eslint <files>` on changed files. CI runs `npm run lint -- --max-warnings=0` on a clean checkout; local untracked experiments can affect a whole-repo lint run.
+- Lint: run `npx eslint <files>` on changed files, including untracked files. `npm run lint -- --max-warnings=0` checks tracked files, as in CI.
 
 Lessons collected across sessions are in `.agents/lessons.md`.

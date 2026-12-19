@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { ESLint } from 'eslint'
 import actorPreset from '../packages/eslint-config-apify-actor/index.js'
 
@@ -32,4 +37,28 @@ test(`shareable actor preset loads and executes its local rule plugin`, async ()
   const instance = new ESLint({ overrideConfigFile: true, overrideConfig: actorPreset })
   const [result] = await instance.lintText(`console.log(\`example\`)`, { filePath: `lint-smoke.js` })
   assert.ok(result.messages.some(message => message.ruleId === `@apify/apify-actor/prefer-apify-sdk-log`))
+})
+
+test(`repo lint skips untracked drafts, honors ignores and reads tracked working-tree edits`, t => {
+  const cwd = mkdtempSync(join(tmpdir(), `lint-tracked-`))
+  t.after(() => rmSync(cwd, { force: true, recursive: true }))
+  const lint = fileURLToPath(new URL(`./lint-tracked.cjs`, import.meta.url))
+  const write = (name, source) => writeFileSync(join(cwd, name), source)
+  const check = () => spawnSync(process.execPath, [lint, `--max-warnings=0`], { cwd, encoding: `utf8` })
+
+  execFileSync(`git`, [`init`, `--quiet`], { cwd })
+  write(`eslint.config.mjs`, `export default [{ ignores: ['ignored.js'] }, { rules: { 'no-debugger': 'warn' } }]`)
+  write(`tracked [source].js`, `console.log('before')`)
+  write(`ignored.js`, `const = ;`)
+  write(`scratch.js`, `const = ;`)
+  execFileSync(`git`, [`add`, `--force`, `--`, `eslint.config.mjs`, `tracked [source].js`, `ignored.js`], { cwd })
+
+  const clean = check()
+  assert.equal(clean.status, 0, clean.stdout + clean.stderr)
+
+  write(`tracked [source].js`, `debugger;`)
+  const warning = check()
+  assert.equal(warning.status, 1, warning.stdout + warning.stderr)
+  assert.match(warning.stdout, /tracked \[source\]\.js/)
+  assert.match(warning.stdout, /no-debugger/)
 })

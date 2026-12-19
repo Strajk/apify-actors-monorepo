@@ -9,7 +9,7 @@
     "chore:ncu": "ncu && for dir in packages/*; do (cd $dir && ncu); done",
     "chore:package-json": "sort-package-json \"package.json\" \"packages/*/package.json\"",
     "chore:readme-toc": "markdown-toc -i --maxdepth 2 README.md",
-    "lint": "eslint .",
+    "lint": "node scripts/lint-tracked.cjs",
     "test:lint-config": "node --test scripts/eslint-config.node-test.mjs"
   },
   "type": "module",
