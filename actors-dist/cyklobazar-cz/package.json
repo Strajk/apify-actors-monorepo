@@ -1,6 +1,6 @@
 {
   "name": "cyklobazar-cyklobazar-cz-scraper-rss",
-  "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+  "description": "Track new bikes and components on Cyklobazar.cz. Extract asking prices in CZK and EUR, compare listings, or subscribe to a filtered search via RSS.",
   "type": "module",
   "scripts": {
     "start": "node ./main.js",
@@ -11,8 +11,8 @@
     "crawlee": "^3.18.2"
   },
   "apify": {
-    "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
-    "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+    "title": "Cyklobazar.cz Scraper & RSS Feed",
+    "description": "Track new bikes and components on Cyklobazar.cz. Extract asking prices in CZK and EUR, compare listings, or subscribe to a filtered search via RSS.",
     "isPublic": true,
     "isDeprecated": false,
     "isAnonymouslyRunnable": true,

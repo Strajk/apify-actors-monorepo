@@ -1,31 +1,48 @@
 {
   "actorSpecification": 1,
   "name": "cyklobazar-cyklobazar-cz-scraper-rss",
-  "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
-  "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+  "title": "Cyklobazar.cz Scraper & RSS Feed",
+  "description": "Track new bikes and components on Cyklobazar.cz. Extract asking prices in CZK and EUR, compare listings, or subscribe to a filtered search via RSS.",
   "version": "0.1.0",
   "output": {
     "actorOutputSchemaVersion": 1,
-    "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
+    "title": "Cyklobazar.cz Scraper & RSS Feed",
     "properties": {
       "results": {
         "type": "string",
         "title": "Results",
         "template": "{{links.apiDefaultDatasetUrl}}/items"
+      },
+      "latest": {
+        "type": "string",
+        "title": "Latest listings",
+        "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/latest.html"
+      },
+      "feed": {
+        "type": "string",
+        "title": "RSS feed",
+        "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/feed.xml"
       }
     }
   },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
-      "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
-      "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+      "title": "Cyklobazar.cz Scraper & RSS Feed",
+      "description": "Track new bikes and components on Cyklobazar.cz. Extract asking prices in CZK and EUR, compare listings, or subscribe to a filtered search via RSS.",
       "fields": {
         "type": "object",
         "properties": {
-          "title": {
-            "title": "Title",
+          "listing": {
+            "title": "Listing",
             "type": "string",
+            "description": "Listing name without the price.",
+            "example": "Canyon Strive CF 2018"
+          },
+          "title": {
+            "title": "RSS title",
+            "type": "string",
+            "description": "RSS title with the advertised price in brackets when available.",
             "example": "Canyon Strive CF 2018 [3999€]"
           },
           "price": {
@@ -33,41 +50,52 @@
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "description": "Numeric asking price, or null if the amount is missing or ambiguous.",
+            "example": 3999
           },
           "priceCurrency": {
-            "title": "Price currency",
+            "title": "Currency",
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "CZK or EUR, or null when the currency is unknown.",
+            "example": "EUR"
           },
           "priceRaw": {
-            "title": "Price raw",
-            "type": "string"
+            "title": "Original price text",
+            "type": "string",
+            "description": "Price as shown on the listing, including the currency when present.",
+            "example": "3 999 €"
           },
           "description": {
             "title": "Description",
             "type": "string",
+            "description": "Listing description followed by any available location, brand and seller tags.",
             "example": "Carbon frame, size M [@Brno #Canyon]"
           },
           "link": {
-            "title": "Link",
+            "title": "Listing URL",
             "type": "string",
+            "description": "Absolute URL of the listing.",
             "example": "https://www.cyklobazar.cz/inzerat/123456/"
           },
           "guid": {
-            "title": "GUID",
+            "title": "Listing ID",
             "type": "string",
+            "description": "Stable listing ID used to deduplicate RSS entries.",
             "example": "123456"
           },
           "pubDate": {
-            "title": "Pub date",
+            "title": "Published",
             "type": "string",
-            "example": "2022-06-22T14:36:00"
+            "description": "ISO timestamp of the listing, falling back to the image upload date.",
+            "example": "2022-06-22T14:36:00.000Z"
           }
         },
         "required": [
+          "listing",
           "title",
           "price",
           "priceCurrency",
@@ -84,21 +112,18 @@
           "description": "Overview of the most important fields",
           "transformation": {
             "fields": [
-              "title",
+              "listing",
               "price",
               "priceCurrency",
-              "priceRaw",
-              "description",
-              "link",
-              "guid",
-              "pubDate"
+              "pubDate",
+              "link"
             ]
           },
           "display": {
             "component": "table",
             "properties": {
-              "title": {
-                "label": "Title",
+              "listing": {
+                "label": "Listing",
                 "format": "text"
               },
               "price": {
@@ -106,28 +131,16 @@
                 "format": "number"
               },
               "priceCurrency": {
-                "label": "Price currency",
-                "format": "text"
-              },
-              "priceRaw": {
-                "label": "Price raw",
-                "format": "text"
-              },
-              "description": {
-                "label": "Description",
-                "format": "text"
-              },
-              "link": {
-                "label": "Link",
-                "format": "link"
-              },
-              "guid": {
-                "label": "GUID",
+                "label": "Currency",
                 "format": "text"
               },
               "pubDate": {
-                "label": "Pub date",
-                "format": "text"
+                "label": "Published",
+                "format": "date"
+              },
+              "link": {
+                "label": "Listing URL",
+                "format": "link"
               }
             }
           }

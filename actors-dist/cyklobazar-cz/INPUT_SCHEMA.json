@@ -1,12 +1,12 @@
 {
-  "title": "Cyklobazar (cyklobazar.cz) scraper RSS",
-  "description": "Scrapes listings from provided cyklobazar url(s) and saves them in RSS compatible format.",
+  "title": "Cyklobazar.cz Scraper & RSS Feed",
+  "description": "Track new bikes and components on Cyklobazar.cz. Extract asking prices in CZK and EUR, compare listings, or subscribe to a filtered search via RSS.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "urls": {
-      "title": "URLs",
-      "description": "",
+      "title": "Listing URLs",
+      "description": "Paste first-page search, category or seller URLs from https://www.cyklobazar.cz. Keep your filters and leave out vp-page. The actor follows all pages automatically.",
       "type": "array",
       "editor": "requestListSources",
       "prefill": [

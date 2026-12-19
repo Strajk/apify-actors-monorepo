@@ -1,6 +1,16 @@
 import { Actor } from "apify";
 import { CheerioCrawler } from "crawlee";
 const BASE_URL = `https://www.cyklobazar.cz`;
+const PREVIEW_SIZE = 100;
+const pragueTime = new Intl.DateTimeFormat(`en-GB`, {
+    timeZone: `Europe/Prague`,
+    year: `numeric`,
+    month: `2-digit`,
+    day: `2-digit`,
+    hour: `2-digit`,
+    minute: `2-digit`,
+    hourCycle: `h23`
+});
 Actor.main(async ()=>{
     const input = await Actor.getInput();
     const { urls = [
@@ -8,7 +18,7 @@ Actor.main(async ()=>{
             url: `https://www.cyklobazar.cz/vsechny-kategorie?q=canyon%20strive`
         }
     ] } = input ?? {};
-    /* Validate input before opening storage or making requests. */ if (!Array.isArray(urls) || urls.length === 0) throw new Error(`Provide at least one URL`);
+    if (!Array.isArray(urls) || urls.length === 0) throw new Error(`Provide at least one URL`);
     for (const entry of urls){
         let url;
         try {
@@ -23,73 +33,112 @@ Actor.main(async ()=>{
             throw new Error(`Use the first page without the vp-page parameter: ${entry.url}`);
         }
     }
-    /* Enqueue initial */ const requestQueue = await Actor.openRequestQueue();
+    const requestQueue = await Actor.openRequestQueue();
     for (const { url } of urls){
         await requestQueue.addRequest({
             url
         });
     }
+    const seen = new Set();
+    const latest = [];
+    function remember(rows) {
+        latest.push(...rows);
+        latest.sort((a, b)=>b.pubDate.localeCompare(a.pubDate) || a.guid.localeCompare(b.guid));
+        latest.splice(PREVIEW_SIZE);
+    }
+    // On migration the queue and dataset survive, but the in-memory index does not.
+    const dataset = await Actor.openDataset();
+    await dataset.forEach(async (row)=>{
+        seen.add(row.guid);
+        remember([
+            row
+        ]);
+    });
     const crawler = new CheerioCrawler({
         requestQueue,
         async requestHandler ({ request, $ }) {
-            /* If on first page, handle pagination */ if (!request.url.includes(`vp-page=`)) {
-                // strict class match to avoid `.paginator__item .paginator__item--next`
-                const totalPages = parseInt($(`[class=paginator__item]`).last().find(`.cb-btn`).text());
-                for(let i = 2; i <= totalPages; i++){
-                    const Url = new URL(request.url);
-                    Url.searchParams.set(`vp-page`, i.toString());
-                    const url = Url.toString();
+            const pageUrl = new URL(request.url);
+            if (!pageUrl.searchParams.has(`vp-page`)) {
+                // Match numbered pages only, excluding the "next" button.
+                const totalPages = Number.parseInt($(`[class=paginator__item] .cb-btn`).last().text(), 10);
+                for(let page = 2; page <= totalPages; page++){
+                    pageUrl.searchParams.set(`vp-page`, String(page));
                     await requestQueue.addRequest({
-                        url
+                        url: pageUrl.href
                     });
                 }
             }
-            /* Scrape items */ const records = [];
-            $(`.layout__main .cb-offer-list .cb-offer`).each((i, el)=>{
-                // if cb-offer--is-pinned, skip
-                if ($(el).hasClass(`cb-offer--is-pinned`)) {
-                    return;
-                }
-                const urlRel = $(el).attr(`href`);
+            const offers = $(`.layout__main .cb-offer-list .cb-offer[href^="/inzerat/"]`);
+            if (!offers.length) {
+                const summary = $(`.layout__main .condition-filter__section`).text();
+                if (/Nalezeno inzerátů:\s*0\b/i.test(summary)) return;
+                throw new Error(`Could not recognize a Cyklobazar listing page`);
+            }
+            const records = new Map();
+            offers.not(`.cb-offer--is-pinned`).each((_, el)=>{
+                const offer = $(el);
+                const urlRel = offer.attr(`href`);
                 const id = urlRel?.match(/^\/inzerat\/([^/]+)(?:\/|$)/)?.[1];
-                if (!id) return;
-                const title = $(el).find(`h4`).text()?.trim();
-                const dateRaw = $(el).find(`.cb-time-ago`).attr(`title`) // Vytvořeno 31. 5. 2022, 14:36
+                if (!id || seen.has(id)) return;
+                const title = offer.find(`h4`).text().trim();
+                if (!title) throw new Error(`Missing title for listing ${id}`);
+                const dateRaw = offer.find(`.cb-time-ago`).attr(`title`) // Vytvořeno 31. 5. 2022, 14:36
                 ?.trim()?.replace(`Vytvořeno `, ``);
                 let date = dateFromString(dateRaw);
                 // Profile cards omit the creation time; retain the upload-date fallback.
                 if (!date) {
-                    const imgSrc = $(el).find(`.cb-offer__photo img`).attr(`src`);
+                    const imgSrc = offer.find(`.cb-offer__photo img`).attr(`src`);
                     const match = imgSrc?.match(/\/uploads\/items\/(\d+)\/(\d+)\/(\d+)\//);
                     if (match) {
                         const [, year, month, day] = match;
                         date = dateFromString(`${day}. ${month}. ${year}, 00:00`);
                     }
                 }
-                if (!date) return console.log(`Skipping listing without a valid date`, {
-                    title,
-                    urlRel
-                });
-                const desc = $(el).find(`.cb-offer__desc`).text();
-                const priceRaw = $(el).find(`.cb-offer__price`).text().trim();
+                if (!date) throw new Error(`Missing publication and image date for listing ${id}`);
+                const desc = offer.find(`.cb-offer__desc`).text().trim();
+                const priceRaw = offer.find(`.cb-offer__price`).text().trim();
                 const price = priceRaw.replace(/\s/g, ``);
-                const location = $(el).find(`.cb-offer__tag-location, .cb-offer__vertical-location`).text()?.trim();
-                const brand = $(el).find(`.cb-offer__tag-brand`).text()?.trim();
-                const user = $(el).find(`.cb-offer__tag-user`).text()?.trim() || request.url.match(/\/u\/\w+\/([\w-]+)/)?.[1] || ``;
-                records.push({
-                    title: `${title} [${price}]`,
-                    description: `${desc} [@${location} #${brand} ~${user}]`,
+                const location = offer.find(`.cb-offer__tag-location, .cb-offer__vertical-location`).text().trim();
+                const brand = offer.find(`.cb-offer__tag-brand`).text().trim();
+                const user = offer.find(`.cb-offer__tag-user`).text().trim() || request.url.match(/\/u\/\w+\/([\w-]+)/)?.[1] || ``;
+                const tags = [
+                    location && `@${location}`,
+                    brand && `#${brand}`,
+                    user && `~${user}`
+                ].filter(Boolean);
+                records.set(id, {
+                    listing: title,
+                    title: price ? `${title} [${price}]` : title,
+                    description: tags.length ? `${desc} [${tags.join(` `)}]`.trim() : desc,
                     link: `${BASE_URL}${urlRel}`,
                     guid: id,
                     pubDate: date.toISOString(),
                     ...priceFields(priceRaw)
                 });
             });
-            // Await persistence so the handler cannot finish before its RSS records are saved.
-            if (records.length) await Actor.pushData(records);
+            if (!records.size) return;
+            // Reserve IDs before yielding to concurrent searches. Release them for a retry on failure.
+            const rows = [
+                ...records.values()
+            ];
+            for (const id of records.keys())seen.add(id);
+            try {
+                await Actor.pushData(rows);
+            } catch (error) {
+                for (const id of records.keys())seen.delete(id);
+                throw error;
+            }
+            remember(rows);
         }
     });
-    await crawler.run();
+    const { requestsFailed } = await crawler.run();
+    if (requestsFailed) throw new Error(`${requestsFailed} listing pages failed. Refusing to publish an incomplete feed.`);
+    await Actor.setValue(`feed.xml`, rssFeed(latest), {
+        contentType: `application/rss+xml; charset=utf-8`
+    });
+    await Actor.setValue(`latest.html`, listingPage(latest, seen.size), {
+        contentType: `text/html; charset=utf-8`
+    });
 });
 // The website uses Czech local time; actor containers commonly run in UTC.
 function dateFromString(dateString) {
@@ -99,18 +148,9 @@ function dateFromString(dateString) {
     const target = Date.UTC(year, month - 1, day, hour, minute);
     if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) return null;
     if (new Date(target).getUTCDate() !== day) return null;
-    const formatter = new Intl.DateTimeFormat(`en-GB`, {
-        timeZone: `Europe/Prague`,
-        year: `numeric`,
-        month: `2-digit`,
-        day: `2-digit`,
-        hour: `2-digit`,
-        minute: `2-digit`,
-        hourCycle: `h23`
-    });
     let timestamp = target;
     for(let i = 0; i < 3; i++){
-        const parts = Object.fromEntries(formatter.formatToParts(timestamp).map((p)=>[
+        const parts = Object.fromEntries(pragueTime.formatToParts(timestamp).map((p)=>[
                 p.type,
                 p.value
             ]));
@@ -120,8 +160,7 @@ function dateFromString(dateString) {
     }
     return null;
 }
-// Keep a numeric field because users need price filtering, not text matching.
-// Reject ambiguous prices rather than silently turning them into cheap listings.
+// Only unambiguous amounts may participate in price filters.
 function priceFields(raw) {
     const priceRaw = typeof raw === `string` ? raw.trim() : ``;
     const normalized = priceRaw.replace(/[\u00a0\u202f]/g, ` `);
@@ -144,4 +183,65 @@ function priceFields(raw) {
         priceCurrency: /^(Kč|CZK)$/i.test(match[3]) ? `CZK` : `EUR`,
         priceRaw
     };
+}
+// Listing text is untrusted. Keep markup inert both in the browser and in feed readers.
+function escapeMarkup(text) {
+    return text.replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, ``).replaceAll(`&`, `&amp;`).replaceAll(`<`, `&lt;`).replaceAll(`>`, `&gt;`).replaceAll(`"`, `&quot;`);
+}
+function rssFeed(rows) {
+    // RSS descriptions contain HTML inside XML, so each layer needs its own escaping.
+    const items = rows.map((row)=>`<item>
+  <title>${escapeMarkup(row.title)}</title>
+  <link>${escapeMarkup(row.link)}</link>
+  <guid isPermaLink="false">${escapeMarkup(row.guid)}</guid>
+  <pubDate>${new Date(row.pubDate).toUTCString()}</pubDate>
+  <description>${escapeMarkup(escapeMarkup(row.description))}</description>
+</item>`);
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>Cyklobazar.cz</title>
+<link>${BASE_URL}/</link>
+<description>Latest listings matching your Cyklobazar.cz search</description>
+${items.join(`\n`)}
+</channel></rss>`;
+}
+function listingPage(rows, total) {
+    const date = new Intl.DateTimeFormat(`en-GB`, {
+        timeZone: `Europe/Prague`,
+        dateStyle: `medium`,
+        timeStyle: `short`
+    });
+    const count = total > rows.length ? `Newest ${rows.length} of ${total}` : `${total} ${total === 1 ? `listing` : `listings`}`;
+    const items = rows.map((row)=>`<li>
+    <a target="_blank" rel="noopener noreferrer" href="${escapeMarkup(row.link)}">${escapeMarkup(row.listing)}</a>
+    <strong>${escapeMarkup(row.priceRaw || `—`)}</strong>
+    <time datetime="${row.pubDate}">${date.format(new Date(row.pubDate))}</time>
+  </li>`);
+    return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latest listings · Cyklobazar.cz</title>
+<style>
+  :root { color-scheme: light dark; --ink: #101c29; --paper: #fff; --muted: #566578; --line: #e0e5eb }
+  @media (prefers-color-scheme:dark) { :root { --ink: #f0f3f6; --paper: #101c29; --muted: #afbecc; --line: #314052 } }
+  body { margin: auto; padding: 1.25rem; max-width: 62rem; font: 1rem/1.45 system-ui; color: var(--ink); background: var(--paper) }
+  header { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between }
+  h1 { margin: 0; font-size: 1.15rem; letter-spacing: -.03em }
+  mark { padding: .2em .45em; background: #ffdf32; color: #101c29; border-radius: .35em }
+  small, time { color: var(--muted); font-size: .85rem }
+  ol { padding: 0; list-style: none }
+  li { border-top: 1px solid var(--line); display: grid; gap: .25rem 1rem; grid-template-columns: 1fr auto 10rem; align-items: baseline; padding: .9rem 0 }
+  a { color: inherit; font-weight: 600; overflow-wrap: anywhere; text-decoration: underline solid var(--line); text-underline-offset: .2em }
+  a:hover, a:focus-visible { text-decoration-color: #e2ae00 }
+  strong, time { text-align: right; font-variant-numeric: tabular-nums }
+  strong { max-width: 12rem; overflow-wrap: anywhere }
+  @media (max-width: 42rem) {
+    li { grid-template-columns: 1fr auto }
+    strong { max-width: 35vw }
+    time { grid-column: 1 / -1; text-align: left }
+  }
+</style></head>
+<body><main><header><h1><mark>Cyklobazar.cz</mark></h1>
+<small>${count} · Prague time</small></header>
+${total ? `<ol>${items.join(`\n`)}</ol>` : `<p>No listings matched your search.</p>`}
+</main></body></html>`;
 }
