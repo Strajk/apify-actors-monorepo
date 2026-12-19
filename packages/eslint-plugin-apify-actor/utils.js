@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-syntax */
 const fs = require(`fs`)
 const path = require(`path`)
 
@@ -8,7 +7,6 @@ const parentDirectory = path.dirname(parentFile || `.`)
 // Simplified version of https://github.com/sindresorhus/import-modules
 // modified to ignore *.test.js
 function importModules (directory) {
-  // eslint-disable-next-line no-param-reassign
   directory = path.resolve(parentDirectory, directory || ``)
   const files = fs.readdirSync(directory)
   const done = new Set()
@@ -26,10 +24,9 @@ function importModules (directory) {
             filenameStem[0] === `_` ||
             filenameStem[0] === `.`
     ) {
-      continue // eslint-disable-line no-continue
+      continue
     }
 
-    // eslint-disable-next-line global-require
     returnValue[filenameStem] = require(fullPath)
     done.add(filenameStem)
   }

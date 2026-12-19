@@ -40,7 +40,6 @@ function isSameNode (node1, node2) {
  * @param {ASTNode} node The identifier node.
  * @returns {Reference|undefined} Returns the found reference or null if none were found.
  */
-// eslint-disable-next-line consistent-return
 function findReference (scope, node) {
   const references = scope.references
     .filter((reference) => isSameNode(reference.identifier, node))

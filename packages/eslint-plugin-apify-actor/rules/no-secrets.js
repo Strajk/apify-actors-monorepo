@@ -19,7 +19,6 @@ function check (value, node, context) {
 module.exports = {
   meta: {
     messages: {
-      // eslint-disable-next-line max-len
       [ID]: `This looks like a secret token, which should not be in a codebase. If you are sure it is not a secret, instruct ESLint do disable checking this line`,
     },
   },

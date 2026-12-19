@@ -37,7 +37,7 @@ module.exports = {
     }
 
     return {
-      'Program:exit': function () { // eslint-disable-line func-names
+      'Program:exit': function () {
         const scope = context.sourceCode.getScope(context.sourceCode.ast)
         const consoleVar = utils.getVariableByName(scope, `console`)
 
