@@ -6,11 +6,11 @@
   "dependencies": {
     "@apify/eslint-plugin-apify-actor": "file:../eslint-plugin-apify-actor",
     "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^5.10.0",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "globals": "^17.14.0",
     "typescript-eslint": "^8.72.2",
     "eslint-plugin-promise": "^7.3.0",
-    "eslint-plugin-unicorn": "^79.0.0"
+    "eslint-plugin-unicorn": "^81.0.2"
   },
   "devDependencies": {
     "eslint": "^10.14.0",
