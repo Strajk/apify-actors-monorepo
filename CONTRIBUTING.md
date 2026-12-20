@@ -52,9 +52,18 @@ Run all actor and runtime Node tests with one command, then run the
 repository checks and Jest tests for Alza and the shared price parser:
 
 ```sh
+npm run typecheck
 npm --prefix actors test
 npm run test:review-fixes
 ```
+
+Run `npm run typecheck` from the root to use the TypeScript 7 compiler installed
+in `actors/`. The [actor project](actors/tsconfig.json) checks top-level actor
+entrypoints (including local drafts) and TypeScript helpers under `_utils/` in
+strict mode. It infers types from imported JavaScript helpers and skips checking
+JavaScript bodies and dependency declarations. SWC handles the build, so
+typechecking writes no files. The root and ESLint preset keep TypeScript 6
+for the compiler API required by `typescript-eslint` 8.
 
 For package tests and ESLint, also install the local packages:
 

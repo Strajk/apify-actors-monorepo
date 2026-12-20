@@ -42,8 +42,8 @@ void Actor.main(async () => {
       try {
         await processRequest(request.url, {
           token: input.token,
-          pushData: items => Actor.pushData(items),
-          addRequest: request => requestQueue.addRequest(request),
+          pushData: (items: Output | Output[]) => Actor.pushData(items),
+          addRequest: (request: { url: string, uniqueKey: string }) => requestQueue.addRequest(request),
         })
       } catch (error) {
         failure = error as Error

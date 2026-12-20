@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL(`../../`, import.meta.url))
 export function buildFixture (dir, actor, helpers = []) {
   const files = [
     `actors/${actor}.ts`, ...helpers.map(file => `actors/_utils/${file}`),
-    `actors/package.json`, `packages/bundler/index.js`, `packages/bundler/lib`, `tsconfig.json`,
+    `actors/package.json`, `packages/bundler/index.js`, `packages/bundler/lib`,
   ]
   for (const file of files) cpSync(join(root, file), join(dir, file), { recursive: true })
   for (const folder of [`actors`, `packages/bundler`]) {

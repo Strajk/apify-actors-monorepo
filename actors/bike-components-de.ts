@@ -71,13 +71,29 @@ const origin = `https://www.bike-components.com`
 const directory = `${origin}/en-eu/c/brands-965`
 const sample = `${origin}/en-eu/c/brands/100-1204`
 
+type CatalogItem = {
+  url: string,
+  name: string,
+  image?: { contentUrl?: string, url?: string },
+  offers?: {
+    priceCurrency: string,
+    price?: string | number,
+    lowPrice?: string | number,
+    availability?: string,
+  },
+}
+
+type CatalogNode = {
+  mainEntity?: { '@type': string, itemListElement: { item: CatalogItem }[] },
+}
+
 function productsOnPage ($: CheerioCrawlingContext[`$`]): Output[] {
   if ($(`[data-testid="product-list-empty-state"]`).length) return []
 
   // JSON-LD separates the offer price from unit prices and handles ranges.
   const cards = $(`article[data-testid="product-item"]`)
   for (const script of $(`script[type="application/ld+json"]`).toArray()) {
-    const graph = JSON.parse($(script).text())[`@graph`]
+    const graph: CatalogNode[] | undefined = JSON.parse($(script).text())[`@graph`]
     const list = graph?.find(node => node.mainEntity?.[`@type`] === `ItemList`)?.mainEntity
     if (!list) continue
     if (!cards.length || list.itemListElement.length !== cards.length) throw new Error(`Incomplete product list`)
@@ -138,12 +154,13 @@ void Actor.main(async () => {
       })
     }],
     async requestHandler ({ request, parseWithCheerio, crawler, response }) {
-      if (response?.status() >= 400) throw new Error(`Catalog returned HTTP ${response.status()}`)
+      if (response && response.status() >= 400) throw new Error(`Catalog returned HTTP ${response.status()}`)
       const $ = await parseWithCheerio()
       if (request.url === directory) {
         const brands = new Set<string>()
         for (const link of $(`main a[href^="/en-eu/c/brands/"]`).toArray()) {
-          brands.add(new URL($(link).attr(`href`), origin).href)
+          const href = $(link).attr(`href`)
+          if (href) brands.add(new URL(href, origin).href)
         }
         if (!brands.size) throw new Error(`Empty bike-components brand directory`)
         await crawler.addRequests([...brands])

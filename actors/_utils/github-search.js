@@ -49,6 +49,18 @@ export function pickRepo (repo) {
 
 // No production consumers: use native fetch, not an SDK compatibility layer.
 // GitHub cannot expose >1,000 matches with the same star count using this strategy.
+/**
+ * @param {string} query
+ * @param {object} options
+ * @param {(records: ReturnType<typeof pickRepo>[]) => Promise<void>} options.pushData
+ * @param {string} [options.token]
+ * @param {Set<number>} [options.seen]
+ * @param {typeof fetch} [options.fetch]
+ * @param {(ms: number) => Promise<void>} [options.sleep]
+ * @param {() => number} [options.now]
+ * @param {(message: string) => void} [options.warning]
+ * @param {number} [options.maxRateLimitRetries]
+ */
 export async function searchGithubRepos (query, {
   token,
   pushData,

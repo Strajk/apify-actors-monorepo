@@ -42,7 +42,7 @@ export function productFromApi(item, country) {
     const mainPrice = Math.round(item.priceNoCurrency * scale) / scale;
     // Only type 2 is a public coupon; cashback, trade-in and membership offers are conditional.
     const coupon = priceOrNull(item.cashBackItems?.find((offer)=>offer.type === 2)?.price);
-    const currentPrice = coupon > 0 && coupon < mainPrice ? coupon : mainPrice;
+    const currentPrice = coupon !== null && coupon > 0 && coupon < mainPrice ? coupon : mainPrice;
     const comparison = priceOrNull(item.cprice) ?? (currentPrice < mainPrice ? mainPrice : null);
     return {
         pid: String(item.id),
@@ -51,7 +51,7 @@ export function productFromApi(item, country) {
         img: item.img ? new URL(item.img, shop.origin).href : null,
         inStock: typeof item.avail === `string` ? shop.stock.test(item.avail) : null,
         currentPrice,
-        originalPrice: comparison > currentPrice ? comparison : null,
+        originalPrice: comparison !== null && comparison > currentPrice ? comparison : null,
         currency: shop.currency
     };
 }
@@ -65,7 +65,7 @@ export function childCategories(json) {
         if (!id) continue;
         children.set(id, {
             id,
-            section: entry.self.appLink !== `catalogCategory`,
+            section: entry.self?.appLink !== `catalogCategory`,
             related: entry.type !== `sub` || Boolean(children.get(id)?.related)
         });
     }
@@ -195,7 +195,7 @@ void Actor.main(async ()=>{
                             name: product.name,
                             img: product.img
                         }
-                    ], request);
+                    ]);
                     handled.add(product.pid);
                 }
                 return;
@@ -236,7 +236,7 @@ void Actor.main(async ()=>{
             });
             await save([
                 ...products.values()
-            ], request);
+            ]);
             for (const id of products.keys())handled.add(id);
         },
         async failedRequestHandler ({ request, log }) {

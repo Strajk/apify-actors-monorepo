@@ -67,7 +67,7 @@ void Actor.main(async () => {
   if (debug) log.setLevel(log.LEVELS.DEBUG)
   if (!token) log.warning(`Anonymous GitHub searches have low rate limits. Supply a token for larger searches.`)
   const seen = new Set<number>()
-  const summaries = []
+  const summaries: ({ query: string } & Awaited<ReturnType<typeof searchGithubRepos>>)[] = []
   let failure: Error | undefined
   const crawler = new BasicCrawler({
     maxConcurrency: 1,

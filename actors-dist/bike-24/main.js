@@ -76,13 +76,14 @@ router.addHandler(LABELS.PRODUCTS, async ({ crawler, $, request })=>{
     const products = [];
     const $products = $(`.product-tile`);
     $products.each((i, el)=>{
-        const pid = $(el).find(`.product-tile__anchor`).attr(`href`).replace(/\D/g, ``) // e.g. `p2421335.html` -> `2421335
-        ;
         const relUrl = $(el).find(`.product-tile__anchor`).attr(`href`) // relative url
         ;
+        const priceData = $(`.productPrice`, el).attr(`data-props`);
+        if (!relUrl || !priceData) throw new Error(`Missing Bike24 product URL or price data`);
+        const pid = relUrl.replace(/\D/g, ``);
         const url = `${BASE_URL}${relUrl}`;
         const name = $(el).find(`.product-tile__title`)?.text()?.trim();
-        const prices = JSON.parse($(`.productPrice`, el).attr(`data-props`));
+        const prices = JSON.parse(priceData);
         const img = $(el).find(`.product-tile__picture img`).attr(`src`);
         const inStock = !!$(`.delivery-message--success`).length;
         const product = {
@@ -128,9 +129,12 @@ void Actor.main(async ()=>{
         persistCookiesPerSession: true,
         preNavigationHooks: [
             async ({ session }, gotOptions)=>{
-                const userData = session.userData;
-                gotOptions.headers = userData.headers; // real-like headers obtained from Firefox
-                gotOptions.headers.Cookie = userData.cookies.map((c)=>`${c.name}=${c.value}`).join(`; `); // real cookies obtained from Firefox
+                if (!session?.userData.headers || !session.userData.cookies) throw new Error(`Missing Bike24 session data`);
+                const { headers, cookies } = session.userData;
+                gotOptions.headers = {
+                    ...headers,
+                    Cookie: cookies.map((c)=>`${c.name}=${c.value}`).join(`; `)
+                };
             // gotOptions.proxyUrl = `http://127.0.0.1:9090` // NOTE: uncomment for debugging with MITM
             }
         ],
@@ -141,7 +145,9 @@ void Actor.main(async ()=>{
 });
 async function unblock(session, proxyConfiguration) {
     // Bootstrap cookies through the same proxy session as subsequent crawl requests.
-    const proxyUrl = proxyConfiguration ? new URL(await proxyConfiguration.newUrl(session.id)) : undefined;
+    const url = await proxyConfiguration?.newUrl(session.id);
+    if (proxyConfiguration && !url) throw new Error(`Missing Bike24 proxy URL`);
+    const proxyUrl = url ? new URL(url) : undefined;
     const browser = await playwright.firefox.launch({
         headless: true,
         // TODO: Better pattern to handle both proxy and no proxy

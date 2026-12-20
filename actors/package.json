@@ -14,6 +14,7 @@
     "playwright": "1.66.1"
   },
   "scripts": {
+    "typecheck": "tsc",
     "test": "node --test \"*.node-test.js\" \"_utils/*.node-test.js\"",
     "test:runtime": "node --test _utils/runtime.node-test.js",
     "test:github-search": "node --test github-repo-search.node-test.js",
@@ -23,6 +24,8 @@
     "test:bike-deals": "node --test bike-deals-monitor.node-test.js"
   },
   "devDependencies": {
-    "ajv": "^8.20.0"
+    "@types/node": "^24.19.5",
+    "ajv": "^8.20.0",
+    "typescript": "^7.1.2"
   }
 }

@@ -7,6 +7,7 @@
     "bundler:sync-utils": "node scripts/sync-dist-utils.cjs",
     "bundler:validate-schemas": "node packages/bundler/lib/validate-schemas.cjs",
     "check:public-release": "python3 scripts/check-public-release.py",
+    "typecheck": "npm --prefix actors run typecheck",
     "lint-packages": "eslint packages",
     "test": "jest packages",
     "test:review-fixes": "node --test scripts/review-regressions.node-test.cjs scripts/sync-dist-utils.node-test.cjs && jest --runInBand --runTestsByPath actors/alza.test.js actors/_utils/common.test.js",

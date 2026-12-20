@@ -131,6 +131,14 @@ export function componentsUrl (baseUrl, pid) {
   return new URL(`/on/demandware.store/Sites-RoW-Site/${language}_${country.toUpperCase()}/Product-IncludeComponents?pid=${encodeURIComponent(pid)}`, base.origin).href
 }
 
+/**
+ * @param {{ baseUrl: string, mode?: string, urls?: string[], maxRequests?: number }} input
+ * @param {object} options
+ * @param {(item: ReturnType<typeof parseProduct>) => Promise<void>} options.pushData
+ * @param {import('crawlee').Configuration} [options.configuration]
+ * @param {number} [options.pageSize]
+ * @param {boolean} [options.fetchComponents]
+ */
 export function createCanyonCrawler ({ baseUrl, mode = `FULL`, urls = [], maxRequests = 1000 }, {
   pushData, configuration, pageSize = 24, fetchComponents = true,
 } = {}) {

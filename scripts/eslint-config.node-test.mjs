@@ -39,6 +39,12 @@ test(`shareable actor preset loads and executes its local rule plugin`, async ()
   assert.ok(result.messages.some(message => message.ruleId === `@apify/apify-actor/prefer-apify-sdk-log`))
 })
 
+test(`shareable preset resolves the actor project for type-aware linting`, async () => {
+  const instance = new ESLint({ overrideConfigFile: true, overrideConfig: actorPreset })
+  const [result] = await instance.lintText(`Promise.resolve(42)`, { filePath: `actors/alza.ts` })
+  assert.ok(result.messages.some(message => message.ruleId === `@typescript-eslint/no-floating-promises`), JSON.stringify(result.messages))
+})
+
 test(`repo lint skips untracked drafts, honors ignores and reads tracked working-tree edits`, t => {
   const cwd = mkdtempSync(join(tmpdir(), `lint-tracked-`))
   t.after(() => rmSync(cwd, { force: true, recursive: true }))
@@ -51,7 +57,9 @@ test(`repo lint skips untracked drafts, honors ignores and reads tracked working
   write(`tracked [source].js`, `console.log('before')`)
   write(`ignored.js`, `const = ;`)
   write(`scratch.js`, `const = ;`)
-  execFileSync(`git`, [`add`, `--force`, `--`, `eslint.config.mjs`, `tracked [source].js`, `ignored.js`], { cwd })
+  write(`deleted.js`, `const = ;`)
+  execFileSync(`git`, [`add`, `--force`, `--`, `eslint.config.mjs`, `tracked [source].js`, `ignored.js`, `deleted.js`], { cwd })
+  rmSync(join(cwd, `deleted.js`))
 
   const clean = check()
   assert.equal(clean.status, 0, clean.stdout + clean.stderr)

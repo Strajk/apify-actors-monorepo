@@ -67,12 +67,24 @@ const SHOPS = {
   SK: { origin: `https://www.alza.sk`, language: `sk-SK`, currency: `EUR`, decimals: 2, stock: /na sklade/i },
 }
 
-function priceOrNull (value) {
+type ApiProduct = {
+  id: number,
+  name: string,
+  url: string,
+  img?: string | null,
+  avail?: string | null,
+  price?: string | null,
+  priceNoCurrency?: number | null,
+  cprice?: string | null,
+  cashBackItems?: { type: number, price?: string }[] | null,
+}
+
+function priceOrNull (value?: string | null) {
   const { amount } = parsePrice(value ?? ``)
   return Number.isFinite(amount) ? amount : null
 }
 
-export function productFromApi (item, country): Output | null {
+export function productFromApi (item: ApiProduct, country: Country): Output | null {
   const shop = SHOPS[country]
   // Unavailable products can legitimately have no displayed price.
   if (!item?.price || typeof item.priceNoCurrency !== `number` || !Number.isFinite(item.priceNoCurrency) || item.priceNoCurrency <= 0) return null
@@ -81,7 +93,7 @@ export function productFromApi (item, country): Output | null {
   const mainPrice = Math.round(item.priceNoCurrency * scale) / scale
   // Only type 2 is a public coupon; cashback, trade-in and membership offers are conditional.
   const coupon = priceOrNull(item.cashBackItems?.find(offer => offer.type === 2)?.price)
-  const currentPrice = coupon > 0 && coupon < mainPrice ? coupon : mainPrice
+  const currentPrice = coupon !== null && coupon > 0 && coupon < mainPrice ? coupon : mainPrice
   const comparison = priceOrNull(item.cprice) ?? (currentPrice < mainPrice ? mainPrice : null)
   return {
     pid: String(item.id),
@@ -90,14 +102,20 @@ export function productFromApi (item, country): Output | null {
     img: item.img ? new URL(item.img, shop.origin).href : null,
     inStock: typeof item.avail === `string` ? shop.stock.test(item.avail) : null,
     currentPrice,
-    originalPrice: comparison > currentPrice ? comparison : null,
+    originalPrice: comparison !== null && comparison > currentPrice ? comparison : null,
     currency: shop.currency,
   }
 }
 
-export function childCategories (json) {
+type MenuEntry = {
+  cat_type: string,
+  type?: string,
+  self?: { href?: string, appLink?: string },
+}
+
+export function childCategories (json: { data?: MenuEntry[] }) {
   if (!Array.isArray(json.data)) throw new Error(`Invalid Alza categories response`)
-  const children = new Map()
+  const children = new Map<number, { id: number, section: boolean, related: boolean }>()
   for (const entry of json.data) {
     if (entry.cat_type !== `CATEGORY`) continue
     // Menu entry IDs can differ from the actual target category ID.
@@ -105,14 +123,14 @@ export function childCategories (json) {
     if (!id) continue
     children.set(id, {
       id,
-      section: entry.self.appLink !== `catalogCategory`,
+      section: entry.self?.appLink !== `catalogCategory`,
       related: entry.type !== `sub` || Boolean(children.get(id)?.related),
     })
   }
   return [...children.values()]
 }
 
-export function categoryIdFromUrl (value: string, country) {
+export function categoryIdFromUrl (value: string, country: Country) {
   const url = new URL(value)
   if (url.hostname.replace(/^www\./, ``) !== `alza.${country.toLowerCase()}`) throw new Error(`Category URL must match country ${country}`)
   const id = Number(url.pathname.match(/\/(\d+)(?:-p\d+)?\.htm$/)?.[1])
@@ -129,7 +147,7 @@ void Actor.main(async () => {
   if (ids.some(id => !Number.isSafeInteger(id) || id <= 0)) throw new Error(`categoryIds must contain positive integer IDs`)
   await init({ actorNameOverride: `alza` }, rest)
 
-  function apiRequest (path, label, userData = {}, payload?) {
+  function apiRequest (path: string, label: string, userData: Record<string, unknown> = {}, payload?: object) {
     return {
       url: `${shop.origin}/${path}${path.includes(`?`) ? `&` : `?`}country=${country}`,
       method: payload ? `POST` as const : `GET` as const,
@@ -143,10 +161,10 @@ void Actor.main(async () => {
       userData: { label, ...userData },
     }
   }
-  function childrenRequest (id, section = false) {
+  function childrenRequest (id: number, section = false) {
     return { ...apiRequest(`services/restservice.svc/v1/category/${id}?t=CATEGORY&p=0`, `CHILDREN`, { section, categoryId: id }), uniqueKey: `children-${id}` }
   }
-  function listingRequest (id, page = 1, via?, forced = false) {
+  function listingRequest (id: number, page = 1, via?: number, forced = false) {
     return {
       ...apiRequest(`services/restservice.svc/v2/products?categoryId=${id}`, `PRODUCTS`, { categoryId: id, page, via, forced }, {
         filterParameters: { id, type: `CATEGORY`, typeId: 0, orderBy: 5, page, availabilityType: 0, selectedBranches: [], sendPrices: false, params: [], producers: [], useRatingThreshold: false },
@@ -188,7 +206,7 @@ void Actor.main(async () => {
         const variant = productFromApi(json.data, country)
         if (variant) {
           // Keep the group ID/URL while using the price of the variant selected on its page.
-          await save([{ ...variant, pid: product.pid, url: product.url, name: product.name, img: product.img }], request)
+          await save([{ ...variant, pid: product.pid, url: product.url, name: product.name, img: product.img }])
           handled.add(product.pid)
         }
         return
@@ -218,7 +236,7 @@ void Actor.main(async () => {
       }
       // Prioritize variant details over the remainder of a large category.
       await crawler.addRequests(details, { forefront: true })
-      await save([...products.values()], request)
+      await save([...products.values()])
       for (const id of products.keys()) handled.add(id)
     },
     async failedRequestHandler ({ request, log }) {

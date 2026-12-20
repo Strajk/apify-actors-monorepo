@@ -86,12 +86,13 @@ void Actor.main(async ()=>{
             }
         ],
         async requestHandler ({ request, parseWithCheerio, crawler, response }) {
-            if (response?.status() >= 400) throw new Error(`Catalog returned HTTP ${response.status()}`);
+            if (response && response.status() >= 400) throw new Error(`Catalog returned HTTP ${response.status()}`);
             const $ = await parseWithCheerio();
             if (request.url === directory) {
                 const brands = new Set();
                 for (const link of $(`main a[href^="/en-eu/c/brands/"]`).toArray()){
-                    brands.add(new URL($(link).attr(`href`), origin).href);
+                    const href = $(link).attr(`href`);
+                    if (href) brands.add(new URL(href, origin).href);
                 }
                 if (!brands.size) throw new Error(`Empty bike-components brand directory`);
                 await crawler.addRequests([

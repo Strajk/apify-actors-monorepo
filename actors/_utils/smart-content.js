@@ -62,6 +62,13 @@ export async function extractContent (html, url) {
   }
 }
 
+/**
+ * @param {ReturnType<typeof validateSmartInput>} input
+ * @param {object} options
+ * @param {(record: Awaited<ReturnType<typeof extractContent>>) => Promise<void>} options.pushData
+ * @param {import('crawlee').Configuration} [options.configuration]
+ * @param {boolean} [options.respectRobotsTxtFile]
+ */
 export function createSmartCrawler (input, { pushData, configuration, respectRobotsTxtFile = true } = {}) {
   const origins = new Set(input.urls.map(url => new URL(url).origin))
   const saved = new Set()

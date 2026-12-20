@@ -46,6 +46,8 @@ jobs:
           npm --prefix actors-classic/actor-input-ui-playground ci
           npm --prefix actors-classic/demo-ultra-nightmare-mode ci
           npm --prefix actors-classic/request-queue-demo ci
+      - name: Typecheck actors
+        run: npm run typecheck
       - name: Lint
         run: npm run lint -- --max-warnings=0
       - name: Verify generated distributions
